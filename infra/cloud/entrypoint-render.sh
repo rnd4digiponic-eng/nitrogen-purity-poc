@@ -16,6 +16,8 @@ nginx -t
 
 if [ -z "${APP_URL:-}" ] && [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
   export APP_URL="${RENDER_EXTERNAL_URL}"
+elif [ -z "${APP_URL:-}" ] && [ -n "${APP_DOMAIN:-}" ]; then
+  export APP_URL="https://${APP_DOMAIN}"
 fi
 
 if [ -z "${APP_KEY:-}" ]; then

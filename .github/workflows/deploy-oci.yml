@@ -1,0 +1,54 @@
+name: Deploy Cloud PoC (OCI)
+
+on:
+  push:
+    branches: [exp/render-tidb-poc]
+    paths:
+      - 'backend/**'
+      - 'contracts/**'
+      - 'infra/cloud/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cek ketersediaan Secrets OCI
+        id: check
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: |
+          if [ -z "$OCI_HOST" ] || [ -z "$OCI_USER" ] || [ -z "$OCI_SSH_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Secrets OCI_HOST/OCI_USER/OCI_SSH_KEY belum diisi; melewati auto-deploy."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy ulang container di VM Oracle Cloud via SSH
+        if: steps.check.outputs.ready == 'true'
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+          OCI_APP_DIR: ${{ secrets.OCI_APP_DIR }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/oci_deploy_key
+          chmod 600 ~/.ssh/oci_deploy_key
+          ssh-keyscan -H "$OCI_HOST" >> ~/.ssh/known_hosts
+
+          APP_DIR="${OCI_APP_DIR:-~/nitrogen-purity-poc}"
+          ssh -i ~/.ssh/oci_deploy_key -o StrictHostKeyChecking=yes "${OCI_USER}@${OCI_HOST}" "
+            set -euo pipefail
+            cd ${APP_DIR}
+            git fetch origin '${DEPLOY_BRANCH}'
+            git checkout '${DEPLOY_BRANCH}'
+            git reset --hard 'origin/${DEPLOY_BRANCH}'
+            docker compose -f infra/cloud/docker-compose.oci.yml --env-file infra/cloud/.env.cloud up -d --build --remove-orphans
+            docker image prune -f
+          "
+

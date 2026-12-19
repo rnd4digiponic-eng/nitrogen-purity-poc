@@ -1,0 +1,56 @@
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: infra/cloud/Dockerfile.render
+    restart: unless-stopped
+    env_file:
+      - .env.cloud
+    environment:
+      PORT: "10000"
+      TRUSTED_PROXIES: "*"
+      SESSION_SECURE_COOKIE: "true"
+      CACHE_STORE: "file"
+      QUEUE_CONNECTION: "database"
+      DB_QUEUE: "dashboard"
+      SESSION_DRIVER: "database"
+    volumes:
+      - nitropurity-firmware:/var/www/html/storage/app/private/firmware
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:10000/up >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN di infra/cloud/.env.cloud (contoh: 129-150-55-12.sslip.io atau subdomain.duckdns.org)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  nitropurity-firmware:
+  caddy-data:
+  caddy-config:
+
