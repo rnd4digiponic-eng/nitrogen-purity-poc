@@ -35,7 +35,7 @@ services:
       app:
         condition: service_healthy
     environment:
-      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN di infra/cloud/.env.cloud (contoh: 129-150-55-12.sslip.io atau subdomain.duckdns.org)}
+      APP_DOMAIN: "${APP_DOMAIN:?Set APP_DOMAIN di infra/cloud/.env.cloud}"
     ports:
       - "80:80"
       - "443:443"
