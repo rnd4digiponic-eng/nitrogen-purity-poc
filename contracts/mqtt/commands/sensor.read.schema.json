@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/sensor.read.schema.json",
+  "title": "Command sensor.read",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "sensor.read"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "max_age_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "max_age_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

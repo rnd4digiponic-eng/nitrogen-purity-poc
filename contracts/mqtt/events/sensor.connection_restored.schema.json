@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/sensor.connection_restored.schema.json",
+  "title": "Event sensor.connection_restored",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "sensor.connection_restored"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "downtime_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "sensor_status": {
+              "type": "string",
+              "maxLength": 4
+            }
+          },
+          "required": [
+            "downtime_ms",
+            "sensor_status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+# Secrets and local environment
+.env
+*.local
+*.local-wal
+*.local-shm
+*.local-journal
+backend/database/*.sqlite*
+infra/cloud/.env.cloud
+firmware/include/factory_credentials.h
+
+# Firmware outputs
+firmware/.pio/
+firmware/.vscode/.browse.c_cpp.db*
+firmware/artifacts/firmware/*
+!firmware/artifacts/firmware/.gitkeep
+
+# Backend dependencies and runtime
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/bootstrap/cache/*.php
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/storage/app/private/firmware/*
+!backend/storage/app/private/firmware/.gitignore
+
+# Simulator
+simulator/node_modules/
+
+# Editors / operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test output
+coverage/
+.phpunit.cache/
+*.log
+
+
+# Additional generated and sensitive files
+.env.*
+!.env.example
+contracts/node_modules/
+.phpunit.result.cache
+
+# Preserve Laravel runtime directories
+!backend/storage/framework/cache/data/.gitignore
+!backend/storage/framework/sessions/.gitignore
+!backend/storage/framework/views/.gitignore
+!backend/storage/logs/.gitignore
+
+# Docs
+docs/dashboard-hardware-checklist.md
+
+# Experiments (local runtime & secrets)
+experiments/*/node_modules/
+experiments/*/output/
+experiments/*/*.secret.json
+

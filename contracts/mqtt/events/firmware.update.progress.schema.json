@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/firmware.update.progress.schema.json",
+  "title": "Event firmware.update.progress",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "firmware.update.progress"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "command_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "firmware_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "downloaded_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "total_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "percent": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "command_id",
+            "firmware_id",
+            "downloaded_bytes",
+            "total_bytes",
+            "percent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

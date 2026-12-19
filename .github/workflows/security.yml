@@ -1,0 +1,19 @@
+name: Security
+on:
+  pull_request:
+  schedule: [{cron: '17 2 * * 1'}]
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: '8.3'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: composer audit --locked
+        working-directory: backend
+      - run: npm audit --omit=dev
+        working-directory: backend
+      - run: npm audit --omit=dev
+        working-directory: simulator

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/mqtt.connected.schema.json",
+  "title": "Event mqtt.connected",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "mqtt.connected"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "session_present": {
+              "type": "boolean"
+            },
+            "active_wifi_slot": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "backup",
+                "factory"
+              ]
+            }
+          },
+          "required": [
+            "session_present",
+            "active_wifi_slot"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

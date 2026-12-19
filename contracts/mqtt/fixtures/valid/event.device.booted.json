@@ -1,0 +1,17 @@
+{
+  "message_id": "20000000-0000-4000-8000-000000000002",
+  "name": "device.booted",
+  "occurred_at": "2026-08-31T11:00:00.000Z",
+  "time_valid": true,
+  "uptime_ms": 5000,
+  "boot_id": "bbce8c2f-1111-4d93-9000-123456789abc",
+  "sequence": 2,
+  "connection_seq": 1,
+  "data": {
+    "reset_reason": "fixture",
+    "firmware_version": "1.0.0",
+    "previous_firmware_version": "fixture",
+    "self_test_passed": true,
+    "pending_ota_command_id": "a0000000-0000-4000-8000-000000000001"
+  }
+}

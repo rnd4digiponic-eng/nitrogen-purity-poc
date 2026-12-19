@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: Nitrogen Purity HTTP API
+  version: 1.0.0
+  description: Kontrak HTTP V1. Segmen v1 adalah versi HTTP API, bukan versi topik MQTT, firmware, atau dokumen Role Project.
+servers:
+  - url: https://api.example.com/api/v1
+security:
+  - sessionAuth: []
+paths:
+  /auth/login:
+    post:
+      security: []
+      operationId: login
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/LoginRequest'}}}}
+      responses: {'200': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /auth/logout:
+    post: {operationId: logout, responses: {'200': {$ref: '#/components/responses/Success'}, '401': {$ref: '#/components/responses/Unauthorized'}}}
+  /me:
+    get: {operationId: currentUser, responses: {'200': {$ref: '#/components/responses/Success'}, '401': {$ref: '#/components/responses/Unauthorized'}}}
+  /me/password:
+    post: {operationId: changeOwnPassword, requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}}
+  /owners:
+    get: {operationId: listOwners, responses: {'200': {$ref: '#/components/responses/Success'}, '403': {$ref: '#/components/responses/Forbidden'}}}
+    post:
+      operationId: createOwner
+      requestBody: {$ref: '#/components/requestBodies/JsonObject'}
+      responses: {'201': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /owners/{owner}:
+    patch:
+      operationId: updateOwner
+      parameters: [{$ref: '#/components/parameters/OwnerId'}]
+      requestBody: {$ref: '#/components/requestBodies/JsonObject'}
+      responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /owners/{owner}/outlets:
+    get: {operationId: listOwnerOutlets, parameters: [{$ref: '#/components/parameters/OwnerId'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}}}
+    post:
+      operationId: createOutlet
+      parameters: [{$ref: '#/components/parameters/OwnerId'}]
+      requestBody: {$ref: '#/components/requestBodies/JsonObject'}
+      responses: {'201': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /owners/{owner}/outlets/{outlet}:
+    patch:
+      operationId: updateOutlet
+      parameters: [{$ref: '#/components/parameters/OwnerId'}, {$ref: '#/components/parameters/OutletId'}]
+      requestBody: {$ref: '#/components/requestBodies/JsonObject'}
+      responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /users:
+    get: {operationId: listUsers, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    post: {operationId: createUser, requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'201': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}}
+  /users/{user}:
+    patch: {operationId: updateUser, parameters: [{$ref: '#/components/parameters/UserId'}], requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}}}
+  /users/{user}/reset-password:
+    post: {operationId: resetUserPassword, parameters: [{$ref: '#/components/parameters/UserId'}], requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}}
+  /roles:
+    get: {operationId: listRoles, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    post: {operationId: createRole, requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'201': {$ref: '#/components/responses/Success'}}}
+  /roles/{role}:
+    patch: {operationId: updateRole, parameters: [{$ref: '#/components/parameters/RoleId'}], requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}, '409': {$ref: '#/components/responses/Conflict'}}}
+  /api-clients:
+    get: {operationId: listApiClients, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    post: {operationId: createApiClient, requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'201': {$ref: '#/components/responses/Success'}}}
+  /api-clients/{client}:
+    patch: {operationId: updateApiClient, parameters: [{$ref: '#/components/parameters/ClientId'}], requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    delete: {operationId: revokeApiClient, parameters: [{$ref: '#/components/parameters/ClientId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /api-clients/{client}/rotate-token:
+    post: {operationId: rotateApiClientToken, parameters: [{$ref: '#/components/parameters/ClientId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /devices:
+    get: {operationId: listDevices, responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /devices/{device}:
+    get: {operationId: getDevice, parameters: [{$ref: '#/components/parameters/DeviceId'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}}}
+  /devices/{device}/assign:
+    post: {operationId: assignDevice, parameters: [{$ref: '#/components/parameters/DeviceId'}], requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}}}
+  /devices/{device}/ping:
+    post:
+      operationId: pingDevice
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/snapshot:
+    post:
+      operationId: snapshotDevice
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/measurements:
+    get: {operationId: listDeviceMeasurements, parameters: [{$ref: '#/components/parameters/DeviceId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+    post:
+      operationId: startMeasurement
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/measurements/{id}/cancel:
+    post:
+      operationId: cancelMeasurement
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/OperationId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/sensor/read:
+    post:
+      operationId: readDeviceSensor
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/sensor-stream:
+    post:
+      operationId: startSensorStream
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+    delete:
+      operationId: stopSensorStream
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/config:
+    get:
+      operationId: getDeviceConfigProjection
+      parameters: [{$ref: '#/components/parameters/DeviceId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    patch:
+      operationId: updateDeviceConfig
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/config/refresh:
+    post:
+      operationId: refreshDeviceConfig
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}}
+  /devices/{device}/wifi:
+    get:
+      operationId: getDeviceWifiProjection
+      description: Returns stored profiles with meta.wifi_revision, meta.last_read_at (backend reception time), meta.active_slot and meta.active_slot_observed_at from the last completed Wi-Fi response. No device command is sent. Optional slot limits the returned profiles; secret access for a selected slot uses a server-generated audit purpose. Without slot, revealing all passwords requires purpose. Responses are private and no-store.
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {name: include_passwords, in: query, required: false, schema: {type: boolean}}, {name: slot, in: query, required: false, schema: {type: string, enum: [primary, backup, factory]}}, {name: purpose, in: query, required: false, schema: {type: string, minLength: 3, maxLength: 255}}]
+      responses: {'200': {$ref: '#/components/responses/Success'}, '403': {$ref: '#/components/responses/Forbidden'}}
+  /devices/{device}/wifi/refresh:
+    post:
+      operationId: refreshDeviceWifi
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}}
+  /realtime/stream:
+    get:
+      operationId: streamDashboardUpdates
+      description: Authorized SSE updates. Finite device-scoped reads also include a dashboard-state event with an opaque revision for server-side changes.
+      parameters:
+        - {name: Last-Event-ID, in: header, required: false, schema: {type: integer, minimum: 0}}
+        - {name: after, in: query, required: false, schema: {type: integer, minimum: 0}}
+        - {name: once, in: query, required: false, schema: {type: integer, enum: [0, 1]}}
+        - {name: device_id, in: query, required: false, schema: {type: string, format: uuid}}
+      responses: {'200': {description: Server-Sent Events stream, content: {text/event-stream: {schema: {type: string}}}}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {description: Device not found or outside scope}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/wifi/{slot}:
+    patch:
+      operationId: updateDeviceWifi
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/WifiSlot'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/calibrations/auto:
+    post:
+      operationId: autoCalibrateDevice
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/calibrations/manual:
+    post:
+      operationId: manuallyCalibrateDevice
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/faults/reset:
+    post:
+      operationId: resetDeviceFault
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/restart:
+    post:
+      operationId: restartDevice
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/CommandRequest'}
+      responses: {'202': {$ref: '#/components/responses/CommandAccepted'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /commands/{message_id}:
+    get:
+      operationId: getCommand
+      parameters: [{$ref: '#/components/parameters/MessageId'}]
+      responses: {'200': {$ref: '#/components/responses/CommandAccepted'}, '404': {$ref: '#/components/responses/NotFound'}}
+  /measurements/export:
+    get:
+      operationId: exportMeasurements
+      responses: {'200': {description: Scoped CSV export, content: {text/csv: {schema: {type: string}}}}, '403': {$ref: '#/components/responses/Forbidden'}}
+  /firmware:
+    get: {operationId: listFirmware, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    post:
+      operationId: uploadFirmware
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [bin, manifest, environment, release_notes]
+              properties:
+                bin: {type: string, format: binary}
+                manifest: {type: string, format: binary}
+                environment: {type: string, enum: [staging, production]}
+                release_notes: {type: string, maxLength: 10000}
+      responses: {'201': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /firmware/{firmware}:
+    get: {operationId: getFirmware, parameters: [{$ref: '#/components/parameters/FirmwareId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+    patch:
+      operationId: updateFirmware
+      description: Edit release notes or change lifecycle. Archived may return to draft only with a reason. Releasing again requires a separate action. Archive is blocked while an associated command has no confirmed outcome.
+      parameters: [{$ref: '#/components/parameters/FirmwareId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                release_notes: {type: string, maxLength: 10000}
+                status: {type: string, enum: [draft, released, archived]}
+                reason: {type: string, maxLength: 1000}
+      responses: {'200': {$ref: '#/components/responses/Success'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+    delete: {operationId: deleteOrArchiveFirmware, parameters: [{$ref: '#/components/parameters/FirmwareId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /firmware/{firmware}/promote:
+    post:
+      operationId: promoteFirmware
+      description: Promote a released staging artifact to production without changing its ID or bytes. Requires firmware.manage. Existing production identity conflicts are rejected without merging records.
+      parameters: [{$ref: '#/components/parameters/FirmwareId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: {type: string, minLength: 1, maxLength: 1000}
+      responses: {'200': {$ref: '#/components/responses/Success'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /devices/{device}/firmware-deployments/review:
+    get:
+      operationId: reviewFirmwareDeployment
+      description: Read-only review of current device state, target artifact and downgrade requirement. Requires firmware.deploy. Does not create a command; admission is repeated at submission.
+      parameters:
+        - {$ref: '#/components/parameters/DeviceId'}
+        - {name: firmware_id, in: query, required: true, schema: {type: string, format: uuid}}
+      responses: {'200': {$ref: '#/components/responses/Success'}, '409': {$ref: '#/components/responses/Conflict'}, '422': {$ref: '#/components/responses/ValidationError'}}
+  /firmware/{firmware}/download:
+    get: {operationId: downloadFirmware, parameters: [{$ref: '#/components/parameters/FirmwareId'}], responses: {'200': {description: Firmware BIN, content: {application/octet-stream: {schema: {type: string, format: binary}}}}}}
+  /devices/{device}/firmware-deployments:
+    post:
+      operationId: deployFirmware
+      parameters: [{$ref: '#/components/parameters/DeviceId'}, {$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {$ref: '#/components/requestBodies/JsonObject'}
+      responses: {'202': {$ref: '#/components/responses/Success'}, '409': {$ref: '#/components/responses/Conflict'}}
+  /firmware-deployments/{deployment}:
+    get: {operationId: getFirmwareDeployment, parameters: [{$ref: '#/components/parameters/DeploymentId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /device-firmware-download/{token}:
+    get:
+      security: []
+      operationId: deviceFirmwareDownload
+      parameters: [{name: token, in: path, required: true, schema: {type: string, minLength: 32, maxLength: 96}}]
+      responses: {'200': {description: Authorized firmware BIN, headers: {X-Firmware-SHA256: {schema: {type: string, pattern: '^[0-9a-f]{64}$'}}}, content: {application/octet-stream: {schema: {type: string, format: binary}}}}, '404': {$ref: '#/components/responses/NotFound'}}
+  /schedules:
+    get: {operationId: listSchedules, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    post: {operationId: createSchedule, requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'201': {$ref: '#/components/responses/Success'}, '422': {$ref: '#/components/responses/ValidationError'}}}
+  /schedules/{schedule}:
+    patch: {operationId: updateSchedule, parameters: [{$ref: '#/components/parameters/ScheduleId'}], requestBody: {$ref: '#/components/requestBodies/JsonObject'}, responses: {'200': {$ref: '#/components/responses/Success'}}}
+    delete: {operationId: deleteSchedule, parameters: [{$ref: '#/components/parameters/ScheduleId'}], responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /schedule-runs:
+    get: {operationId: listScheduleRuns, responses: {'200': {$ref: '#/components/responses/Success'}}}
+  /pos/outlets/{outlet}/nitrogen-purity/latest:
+    get:
+      security: [{posBearer: []}]
+      operationId: latestOutletNitrogenPurity
+      parameters: [{$ref: '#/components/parameters/OutletId'}]
+      responses:
+        '200': {description: Last stable measurement, content: {application/json: {schema: {$ref: '#/components/schemas/LatestMeasurement'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+components:
+  securitySchemes:
+    sessionAuth: {type: apiKey, in: cookie, name: nitropurity_session}
+    posBearer: {type: http, scheme: bearer, bearerFormat: opaque}
+  parameters:
+    DeviceId: {name: device, in: path, required: true, schema: {type: string, format: uuid}}
+    OwnerId: {name: owner, in: path, required: true, schema: {type: string, format: uuid}}
+    OutletId: {name: outlet, in: path, required: true, schema: {type: string, format: uuid}}
+    UserId: {name: user, in: path, required: true, schema: {type: string, format: uuid}}
+    ClientId: {name: client, in: path, required: true, schema: {type: string, format: uuid}}
+    RoleId: {name: role, in: path, required: true, schema: {type: integer, minimum: 1}}
+    OperationId: {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+    MessageId: {name: message_id, in: path, required: true, schema: {type: string, format: uuid}}
+    FirmwareId: {name: firmware, in: path, required: true, schema: {type: string, format: uuid}}
+    DeploymentId: {name: deployment, in: path, required: true, schema: {type: string, format: uuid}}
+    ScheduleId: {name: schedule, in: path, required: true, schema: {type: string, format: uuid}}
+    WifiSlot: {name: slot, in: path, required: true, schema: {type: string, enum: [primary, backup]}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+  requestBodies:
+    JsonObject: {required: true, content: {application/json: {schema: {type: object}}}}
+    CommandRequest: {required: false, content: {application/json: {schema: {$ref: '#/components/schemas/CommandRequest'}}}}
+  schemas:
+    LoginRequest: {type: object, required: [email, password], properties: {email: {type: string, format: email}, password: {type: string}}, additionalProperties: false}
+    CommandRequest: {type: object, properties: {data: {type: object, additionalProperties: true}, ttl_seconds: {type: integer, minimum: 5, maximum: 3600}}, additionalProperties: false}
+    Command: {type: object, required: [message_id, name, status, issued_at, expires_at], properties: {message_id: {type: string, format: uuid}, name: {type: string}, status: {type: string, enum: [queued, published, publish_failed, accepted, completed, rejected, failed, expired, terminal_timeout]}, issued_at: {type: string, format: date-time}, expires_at: {type: string, format: date-time}}}
+    LatestMeasurement:
+      type: object
+      required: [data, meta]
+      additionalProperties: false
+      properties:
+        data:
+          type: object
+          required: [outlet_id, outlet_name, device_id, hardware_id, measurement_id, measured_at, nitrogen_percent, oxygen_percent, quality, age_seconds, is_stale]
+          additionalProperties: false
+          properties:
+            outlet_id: {type: string, format: uuid}
+            outlet_name: {type: string}
+            device_id: {type: string, format: uuid}
+            hardware_id: {type: string, pattern: '^[0-9a-f]{12}$'}
+            measurement_id: {type: string, format: uuid}
+            measured_at: {type: string, format: date-time}
+            nitrogen_percent: {type: number}
+            oxygen_percent: {type: number}
+            quality: {const: stable}
+            age_seconds: {type: integer, minimum: 0}
+            is_stale: {type: boolean}
+        meta:
+          allOf:
+            - {$ref: '#/components/schemas/Meta'}
+            - {type: object, required: [server_time, freshness_limit_seconds], properties: {server_time: {type: string, format: date-time}, freshness_limit_seconds: {type: integer, minimum: 60, maximum: 2592000}}}
+    Meta: {type: object, required: [request_id], properties: {request_id: {type: string, minLength: 1}, server_time: {type: string, format: date-time, description: Server UTC observation time when supplied; command responses use this for informational waiting feedback.}}}
+    Error: {type: object, required: [error, meta], properties: {error: {type: object, required: [code, message], properties: {code: {type: string}, message: {type: string}, details: {type: object}}}, meta: {$ref: '#/components/schemas/Meta'}}}
+  responses:
+    Success: {description: Successful response with request ID, content: {application/json: {schema: {type: object, required: [data, meta], properties: {data: {}, meta: {$ref: '#/components/schemas/Meta'}}}}}}
+    CommandAccepted: {description: Command resource created or returned idempotently, content: {application/json: {schema: {type: object, required: [data, meta], properties: {data: {$ref: '#/components/schemas/Command'}, meta: {$ref: '#/components/schemas/Meta'}}}}}}
+    ValidationError: {description: Validation error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Unauthorized: {description: Invalid or missing authentication, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Forbidden: {description: Permission denied, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    NotFound: {description: Resource not found or hidden by tenant scope, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Conflict: {description: "Idempotency, revision, state, offline, or busy conflict", content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}

@@ -1,0 +1,8 @@
+<?php
+namespace App\Application;
+use App\Domain\Identity\ApiClient;
+use App\Domain\Tenancy\Outlet;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+final class PosTokenService {public function create(string$name,array$outletIds,?string$expiresAt,?string$creatorId):array{return DB::transaction(function()use($name,$outletIds,$expiresAt,$creatorId){$outlets=Outlet::query()->whereIn('id',$outletIds)->get();if($outlets->count()!==count(array_unique($outletIds)))throw new InvalidArgumentException('Outlet scope tidak valid.');$raw='np_pos_'.rtrim(strtr(base64_encode(random_bytes(32)),'+/','-_'),'=');$client=ApiClient::create(['type'=>'pos','name'=>$name,'token_prefix'=>substr($raw,0,19),'token_hash'=>hash('sha256',$raw),'status'=>'active','expires_at'=>$expiresAt,'created_by'=>$creatorId]);$permission=DB::table('permissions')->where('key','pos.measurements.read')->value('id');if(!$permission)throw new InvalidArgumentException('Seeder permission belum dijalankan.');DB::table('api_client_permissions')->insert(['api_client_id'=>$client->id,'permission_id'=>$permission]);foreach($outlets as$outlet)DB::table('api_client_outlet_scopes')->insert(['api_client_id'=>$client->id,'owner_id'=>$outlet->owner_id,'outlet_id'=>$outlet->id]);return[$client,$raw];});}public function rotate(ApiClient$client):string{return DB::transaction(function()use($client){$raw='np_pos_'.rtrim(strtr(base64_encode(random_bytes(32)),'+/','-_'),'=');$client->forceFill(['token_prefix'=>substr($raw,0,19),'token_hash'=>hash('sha256',$raw),'last_used_at'=>null])->save();return$raw;});}}

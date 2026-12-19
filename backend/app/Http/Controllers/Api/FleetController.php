@@ -1,0 +1,20 @@
+<?php
+namespace App\Http\Controllers\Api;
+use App\Application\DeviceAccessService;
+use App\Domain\Fleet\Device;
+use App\Domain\Measurement\Measurement;
+use App\Domain\Tenancy\Outlet;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
+final class FleetController extends Controller {
+ public function index(Request$r,DeviceAccessService$access):JsonResponse{$q=Device::query()->with(['owner','outlet','state'])->orderBy('name');$access->constrainDevices($q,$r->user(),'devices.view');return response()->json(['data'=>$q->paginate(50)]);}
+ public function show(Request$r,Device$device,DeviceAccessService$access):JsonResponse{abort_unless($access->allows($r->user(),$device,'devices.view'),404);return response()->json(['data'=>$device->load(['owner','outlet','state'])]);}
+ public function measurements(Request$r,Device$device,DeviceAccessService$access):JsonResponse{abort_unless($access->allows($r->user(),$device,'measurements.view'),404);return response()->json(['data'=>Measurement::query()->where('device_id',$device->id)->orderByDesc('completed_at')->orderByDesc('id')->paginate(50)]);}
+ public function store(Request$r,DeviceAccessService$access):JsonResponse{abort_unless($access->isGlobal($r->user(),'devices.assign'),403,'API_PERMISSION_DENIED');$v=$r->validate(['hardware_id'=>['required','string','regex:/^(?:[0-9A-Fa-f]{2}:?){6}$/'],'name'=>['required','string','max:120'],'owner_id'=>['nullable','uuid','exists:owners,id','required_with:outlet_id'],'outlet_id'=>['nullable','uuid','exists:outlets,id','required_with:owner_id']]);$hardwareId=strtolower(str_replace(':','',$v['hardware_id']));abort_if(Device::query()->where('hardware_id',$hardwareId)->exists(),422,'HARDWARE_ID_ALREADY_EXISTS');if(!empty($v['outlet_id']))abort_unless(Outlet::query()->whereKey($v['outlet_id'])->where('owner_id',$v['owner_id'])->exists(),422,'OUTLET_OWNER_MISMATCH');$device=DB::transaction(function()use($v,$hardwareId,$r){$device=Device::create(['hardware_id'=>$hardwareId,'name'=>$v['name'],'current_owner_id'=>$v['owner_id']??null,'current_outlet_id'=>$v['outlet_id']??null,'status'=>'active']);\App\Domain\Fleet\DeviceStateProjection::create(['device_id'=>$device->id,'online_status'=>'unknown','fsm'=>'unknown']);if(!empty($v['outlet_id']))DB::table('device_assignments')->insert(['device_id'=>$device->id,'owner_id'=>$v['owner_id'],'outlet_id'=>$v['outlet_id'],'assigned_at'=>now('UTC'),'assigned_by'=>$r->user()->id]);return$device;});return response()->json(['data'=>$device->load(['owner','outlet','state'])],201);}
+ public function update(Request$r,Device$device,DeviceAccessService$access):JsonResponse{abort_unless($access->allows($r->user(),$device,'devices.assign'),404);$v=$r->validate(['name'=>['sometimes','string','max:120'],'status'=>['sometimes',Rule::in(['active','disabled','retired'])]]);$device->update($v);return response()->json(['data'=>$device->fresh()->load(['owner','outlet','state'])]);}
+ public function assign(Request$r,Device$device,DeviceAccessService$access):JsonResponse{abort_unless($access->allows($r->user(),$device,'devices.assign')||$access->isGlobal($r->user(),'devices.assign'),404);$v=$r->validate(['owner_id'=>['required','uuid','exists:owners,id'],'outlet_id'=>['required','uuid','exists:outlets,id']]);abort_unless($access->allowsOwner($r->user(),$v['owner_id'],'devices.assign'),404);$outlet=Outlet::query()->whereKey($v['outlet_id'])->where('owner_id',$v['owner_id'])->firstOrFail();DB::transaction(function()use($device,$outlet,$r):void{DB::table('device_assignments')->where('device_id',$device->id)->whereNull('unassigned_at')->update(['unassigned_at'=>now('UTC')]);DB::table('device_assignments')->insert(['device_id'=>$device->id,'owner_id'=>$outlet->owner_id,'outlet_id'=>$outlet->id,'assigned_at'=>now('UTC'),'assigned_by'=>$r->user()->id]);$device->update(['current_owner_id'=>$outlet->owner_id,'current_outlet_id'=>$outlet->id]);});return response()->json(['data'=>$device->fresh()->load(['owner','outlet','state'])]);}
+}

@@ -1,0 +1,15 @@
+[Unit]
+Description=Nitrogen Purity dashboard queue (WSL user)
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/nitrogen-purity/backend
+ExecStart=/usr/bin/php artisan queue:work redis --queue=dashboard --sleep=1 --timeout=30 --max-time=3600
+Restart=always
+RestartSec=3
+TimeoutStopSec=40
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

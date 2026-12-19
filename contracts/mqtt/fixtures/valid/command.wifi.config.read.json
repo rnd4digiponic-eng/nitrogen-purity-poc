@@ -1,0 +1,9 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000011",
+  "name": "wifi.config.read",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "include_passwords": true
+  }
+}

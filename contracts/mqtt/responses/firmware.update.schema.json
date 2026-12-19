@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/firmware.update.schema.json",
+  "title": "Response firmware.update",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "firmware.update"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "firmware_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "from_version": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 23
+            },
+            "target_version": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 23
+            },
+            "version": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 23
+            },
+            "ota_state": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 39
+            },
+            "sha256_verified": {
+              "type": "boolean"
+            },
+            "boot_validated": {
+              "type": "boolean"
+            },
+            "rollback": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "firmware_id",
+              "from_version",
+              "target_version",
+              "ota_state"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "firmware_id",
+              "from_version",
+              "version",
+              "sha256_verified",
+              "boot_validated",
+              "rollback"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

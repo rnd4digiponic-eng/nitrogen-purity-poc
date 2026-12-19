@@ -1,0 +1,51 @@
+#pragma once
+
+namespace errors {
+inline constexpr const char* PAYLOAD_TOO_LARGE = "PAYLOAD_TOO_LARGE";
+inline constexpr const char* INVALID_JSON = "INVALID_JSON";
+inline constexpr const char* SCHEMA_VALIDATION_FAILED = "SCHEMA_VALIDATION_FAILED";
+inline constexpr const char* UNKNOWN_COMMAND = "UNKNOWN_COMMAND";
+inline constexpr const char* COMMAND_EXPIRED = "COMMAND_EXPIRED";
+inline constexpr const char* COMMAND_ISSUED_IN_FUTURE = "COMMAND_ISSUED_IN_FUTURE";
+inline constexpr const char* MESSAGE_ID_CONFLICT = "MESSAGE_ID_CONFLICT";
+inline constexpr const char* DEVICE_BUSY = "DEVICE_BUSY";
+inline constexpr const char* OPERATION_ID_MISMATCH = "OPERATION_ID_MISMATCH";
+inline constexpr const char* OPERATION_NOT_ACTIVE = "OPERATION_NOT_ACTIVE";
+inline constexpr const char* TIME_NOT_VALID = "TIME_NOT_VALID";
+inline constexpr const char* OUTBOX_FULL = "OUTBOX_FULL";
+inline constexpr const char* OUTBOX_STORAGE_ERROR = "OUTBOX_STORAGE_ERROR";
+inline constexpr const char* SENSOR_FRAME_TIMEOUT = "SENSOR_FRAME_TIMEOUT";
+inline constexpr const char* SENSOR_SAMPLE_STALE = "SENSOR_SAMPLE_STALE";
+inline constexpr const char* LUMINOX_INVALID_FRAME = "LUMINOX_INVALID_FRAME";
+inline constexpr const char* LUMINOX_FRAME_OVERFLOW = "LUMINOX_FRAME_OVERFLOW";
+inline constexpr const char* LUMINOX_STATUS_ERROR = "LUMINOX_STATUS_ERROR";
+inline constexpr const char* LUMINOX_VALUE_OUT_OF_RANGE = "LUMINOX_VALUE_OUT_OF_RANGE";
+inline constexpr const char* MEASUREMENT_PRECHECK_FAILED = "MEASUREMENT_PRECHECK_FAILED";
+inline constexpr const char* MEASUREMENT_STABILITY_TIMEOUT = "MEASUREMENT_STABILITY_TIMEOUT";
+inline constexpr const char* MEASUREMENT_CANCELLED = "MEASUREMENT_CANCELLED";
+inline constexpr const char* PRESSURE_WARNING = "PRESSURE_WARNING";
+inline constexpr const char* PRESSURE_NOT_SAFE_TO_START = "PRESSURE_NOT_SAFE_TO_START";
+inline constexpr const char* PRESSURE_OVER_LIMIT = "PRESSURE_OVER_LIMIT";
+inline constexpr const char* PRESSURE_SENSOR_INVALID_DURING_FLOW = "PRESSURE_SENSOR_INVALID_DURING_FLOW";
+inline constexpr const char* PRESSURE_NOT_SAFE_TO_RESET = "PRESSURE_NOT_SAFE_TO_RESET";
+inline constexpr const char* CALIBRATION_IDLE_TIME_NOT_MET = "CALIBRATION_IDLE_TIME_NOT_MET";
+inline constexpr const char* CALIBRATION_AMBIENT_OUT_OF_RANGE = "CALIBRATION_AMBIENT_OUT_OF_RANGE";
+inline constexpr const char* CALIBRATION_NOT_STABLE = "CALIBRATION_NOT_STABLE";
+inline constexpr const char* CALIBRATION_FACTOR_OUT_OF_RANGE = "CALIBRATION_FACTOR_OUT_OF_RANGE";
+inline constexpr const char* CONFIG_REVISION_CONFLICT = "CONFIG_REVISION_CONFLICT";
+inline constexpr const char* CONFIG_VALUE_OUT_OF_RANGE = "CONFIG_VALUE_OUT_OF_RANGE";
+inline constexpr const char* DEVICE_REBOOTED_DURING_OPERATION = "DEVICE_REBOOTED_DURING_OPERATION";
+inline constexpr const char* OTA_DEVICE_BUSY = "OTA_DEVICE_BUSY";
+inline constexpr const char* OTA_INSUFFICIENT_MEMORY = "OTA_INSUFFICIENT_MEMORY";
+inline constexpr const char* OTA_URL_NOT_HTTPS = "OTA_URL_NOT_HTTPS";
+inline constexpr const char* OTA_TLS_VERIFY_FAILED = "OTA_TLS_VERIFY_FAILED";
+inline constexpr const char* OTA_HTTP_STATUS = "OTA_HTTP_STATUS";
+inline constexpr const char* OTA_SIZE_MISMATCH = "OTA_SIZE_MISMATCH";
+inline constexpr const char* OTA_PARTITION_TOO_SMALL = "OTA_PARTITION_TOO_SMALL";
+inline constexpr const char* OTA_WRITE_FAILED = "OTA_WRITE_FAILED";
+inline constexpr const char* OTA_SHA256_MISMATCH = "OTA_SHA256_MISMATCH";
+inline constexpr const char* OTA_IMAGE_INVALID = "OTA_IMAGE_INVALID";
+inline constexpr const char* OTA_VERSION_DOWNGRADE_DENIED = "OTA_VERSION_DOWNGRADE_DENIED";
+inline constexpr const char* OTA_BOOT_VALIDATION_FAILED = "OTA_BOOT_VALIDATION_FAILED";
+inline constexpr const char* OTA_ROLLED_BACK = "OTA_ROLLED_BACK";
+}

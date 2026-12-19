@@ -1,0 +1,8 @@
+<?php
+namespace App\Http\Controllers\Api;
+use App\Domain\Measurement\Measurement;
+use App\Domain\Tenancy\Outlet;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+class PosMeasurementController extends Controller {public function latest(Request$r,string$outlet):JsonResponse{$client=$r->attributes->get('api_client');$allowed=\DB::table('api_client_outlet_scopes')->where('api_client_id',$client->id)->where('outlet_id',$outlet)->exists();$target=$allowed?Outlet::query()->find($outlet):null;if(!$target)return$this->error($r,'OUTLET_NOT_FOUND',404);$m=Measurement::stable()->with('device')->where('outlet_id',$target->id)->orderByDesc('completed_at')->orderByDesc('id')->first();if(!$m)return$this->error($r,'MEASUREMENT_NOT_FOUND',404);$serverTime=now('UTC');$age=max(0,(int)$m->completed_at->diffInSeconds($serverTime,false));$limit=config('nitropurity.pos_measurement_freshness_seconds');return response()->json(['data'=>['outlet_id'=>$target->id,'outlet_name'=>$target->name,'device_id'=>$m->device_id,'hardware_id'=>$m->device?->hardware_id,'measurement_id'=>$m->id,'measured_at'=>$m->completed_at?->toIso8601String(),'nitrogen_percent'=>(float)$m->nitrogen_percent_calculated,'oxygen_percent'=>(float)$m->oxygen_calibrated_percent,'quality'=>$m->quality,'age_seconds'=>$age,'is_stale'=>$age>$limit],'meta'=>['request_id'=>$r->attributes->get('request_id'),'server_time'=>$serverTime->toIso8601String(),'freshness_limit_seconds'=>$limit]]);}private function error(Request$r,string$c,int$s):JsonResponse{return response()->json(['error'=>['code'=>$c,'message'=>'Data tidak ditemukan.'],'meta'=>['request_id'=>$r->attributes->get('request_id')]],$s);}}

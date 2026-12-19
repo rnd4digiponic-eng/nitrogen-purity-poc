@@ -1,0 +1,13 @@
+<section id="ota-history"><h2>{{ $global ? 'Riwayat pembaruan' : 'Riwayat pembaruan perangkat' }}</h2>
+<form method="get" class="ota-filter">@unless($global)<input type="hidden" name="section" value="ota">@endunless
+@if($global)<label>Perangkat atau outlet<input name="ota_query" type="search" value="{{ request('ota_query') }}" placeholder="Cari nama perangkat atau outlet"></label>@endif
+<label>Status<select name="ota_status"><option value="">Semua status</option>@foreach(['queued'=>'Menunggu pengiriman','published'=>'Menunggu perangkat','accepted'=>'Sedang berlangsung','completed'=>'Berhasil','failed'=>'Gagal','rejected'=>'Ditolak','expired'=>'Tidak ada respons','terminal_timeout'=>'Hasil akhir belum diterima','publish_failed'=>'Pengiriman gagal'] as $value=>$label)<option value="{{ $value }}" @selected(request('ota_status') === $value)>{{ $label }}</option>@endforeach</select></label>
+<div class="ota-actions"><button>Terapkan</button><a class="button-link secondary" href="{{ $global ? route('firmware') : route('devices.show',$device).'?section=ota' }}">Reset filter</a></div></form>
+@if($deployments->isEmpty())<p class="hint">{{ request()->filled('ota_status') || request()->filled('ota_query') ? 'Tidak ada pembaruan yang cocok dengan filter.' : 'Belum ada pembaruan firmware tercatat.' }}</p>
+@else<div class="table-wrap"><table class="ota-table"><thead><tr>@if($global)<th>Perangkat</th>@endif<th>Versi</th><th>Diminta</th><th>Status</th><th>Unduhan</th><th>Aksi</th></tr></thead><tbody>
+@foreach($deployments as $deployment)
+@php($otaStatus = \App\Support\FirmwarePresentation::status($deployment))
+<tr>@if($global)<td class="ota-wide"><a href="{{ route('devices.show',$deployment->device_id) }}?section=ota">{{ $deployment->device?->name ?? 'Perangkat tidak tersedia' }}</a><small>{{ $deployment->device?->owner?->name ?? '—' }} · {{ $deployment->device?->outlet?->name ?? '—' }}</small></td>@endif
+<td data-label="Versi">{{ $deployment->from_version ?? 'Belum diketahui' }} → <strong>{{ $deployment->target_version }}</strong></td><td data-label="Diminta">{{ \App\Support\DashboardTime::display($deployment->created_at) }}</td><td data-label="Status"><span class="badge badge-{{ \App\Support\FirmwarePresentation::kind($otaStatus) }}">{{ \App\Support\FirmwarePresentation::label($otaStatus) }}</span></td><td data-label="Unduhan">{{ $deployment->progress }}%</td><td class="ota-wide"><button class="secondary" data-ota-deployment="{{ $deployment->id }}">Rincian</button></td></tr>
+@endforeach</tbody></table></div>@include('firmware.pagination', ['paginator'=>$deployments])@endif
+</section>

@@ -1,0 +1,10 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000003",
+  "name": "device.restart",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "delay_ms": 1500,
+    "reason": "maintenance_remote"
+  }
+}

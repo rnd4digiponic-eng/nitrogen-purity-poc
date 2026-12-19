@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/config.read.schema.json",
+  "title": "Response config.read",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "config.read"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "config_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "measurement": {
+              "type": "object"
+            },
+            "stability": {
+              "type": "object"
+            },
+            "calibration": {
+              "type": "object"
+            },
+            "sensor": {
+              "type": "object"
+            },
+            "pressure": {
+              "type": "object"
+            },
+            "buzzer": {
+              "type": "object"
+            },
+            "time": {
+              "type": "object"
+            },
+            "mqtt": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "config_revision"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

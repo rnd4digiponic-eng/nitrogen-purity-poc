@@ -1,0 +1,11 @@
+<?php
+namespace App\Domain\Scheduling;
+use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
+final class CronMatcher {
+ public static function validate(string$expression):void{self::parts($expression);}
+ public static function nextUtc(string$expression,string$timezone,DateTimeImmutable$afterUtc):DateTimeImmutable{$parts=self::parts($expression);$base=$afterUtc->setTimezone(new DateTimeZone('UTC'));$candidate=$base->setTime((int)$base->format('H'),(int)$base->format('i'),0)->modify('+1 minute');$zone=new DateTimeZone($timezone);for($i=0;$i<527040;$i++,$candidate=$candidate->modify('+1 minute')){$local=$candidate->setTimezone($zone);$minute=self::matches($parts[0],(int)$local->format('i'),0,59);$hour=self::matches($parts[1],(int)$local->format('G'),0,23);$month=self::matches($parts[3],(int)$local->format('n'),1,12);$dom=self::matches($parts[2],(int)$local->format('j'),1,31);$dow=self::matches($parts[4],(int)$local->format('w'),0,6);$day=$parts[2]==='*'?($parts[4]==='*'||$dow):($parts[4]==='*'?$dom:($dom||$dow));if($minute&&$hour&&$month&&$day)return$candidate;}throw new InvalidArgumentException('CRON_NEXT_RUN_NOT_FOUND');}
+ private static function parts(string$expression):array{$parts=preg_split('/\s+/',trim($expression));if(count($parts)!==5)throw new InvalidArgumentException('Cron wajib mempunyai lima field.');$ranges=[[0,59],[0,23],[1,31],[1,12],[0,6]];foreach($parts as$i=>$part){for($v=$ranges[$i][0];$v<=$ranges[$i][1];$v++)if(self::matches($part,$v,...$ranges[$i]))continue 2;throw new InvalidArgumentException('Field cron tidak valid.');}return$parts;}
+ private static function matches(string$field,int$value,int$min,int$max):bool{foreach(explode(',',$field)as$token){$step=1;if(str_contains($token,'/')){[$token,$stepText]=explode('/',$token,2);if(!ctype_digit($stepText)||($step=(int)$stepText)<1)return false;}$start=$min;$end=$max;if($token!=='*'){if(str_contains($token,'-')){[$a,$b]=explode('-',$token,2);if(!ctype_digit($a)||!ctype_digit($b))return false;$start=(int)$a;$end=(int)$b;}elseif(ctype_digit($token)){$start=$end=(int)$token;}else return false;}if($start<$min||$end>$max||$start>$end)return false;if($value>=$start&&$value<=$end&&(($value-$start)%$step)===0)return true;}return false;}
+}

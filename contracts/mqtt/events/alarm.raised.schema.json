@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/alarm.raised.schema.json",
+  "title": "Event alarm.raised",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "alarm.raised"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "alarm_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 39
+            },
+            "severity": {
+              "type": "string",
+              "enum": [
+                "warning",
+                "error",
+                "critical"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 159
+            },
+            "latched": {
+              "type": "boolean"
+            },
+            "details": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "alarm_id",
+            "code",
+            "severity",
+            "message",
+            "latched",
+            "details"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

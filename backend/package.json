@@ -1,0 +1,7 @@
+{
+  "name": "nitrogen-purity-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "vite build", "dev": "vite", "test": "node --test resources/js/*.test.js"},
+  "devDependencies": {"@tailwindcss/vite": "^4.1.13", "axios": "^1.11.0", "concurrently": "^9.2.1", "laravel-vite-plugin": "^2.0.0", "tailwindcss": "^4.1.13", "vite": "^7.1.5"}
+}

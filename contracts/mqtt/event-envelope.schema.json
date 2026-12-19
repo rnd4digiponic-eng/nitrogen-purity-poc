@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/event-envelope.schema.json",
+  "title": "Nitrogen Purity MQTT event envelope",
+  "type": "object",
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "name": {
+      "type": "string",
+      "enum": [
+        "device.connection",
+        "device.booted",
+        "wifi.connected",
+        "wifi.disconnected",
+        "mqtt.connected",
+        "mqtt.disconnected",
+        "fsm.changed",
+        "measurement.sample",
+        "sensor.stream.sample",
+        "sensor.connection_lost",
+        "sensor.connection_restored",
+        "sensor.error",
+        "alarm.raised",
+        "alarm.cleared",
+        "firmware.update.progress",
+        "firmware.update.downloaded"
+      ]
+    },
+    "occurred_at": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "time_valid": {
+      "type": "boolean"
+    },
+    "uptime_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "boot_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "connection_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4294967295
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "message_id",
+    "name",
+    "occurred_at",
+    "time_valid",
+    "uptime_ms",
+    "boot_id",
+    "sequence",
+    "connection_seq",
+    "data"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/firmware.update.schema.json",
+  "title": "Command firmware.update",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "firmware.update"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "firmware_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "string",
+              "maxLength": 23,
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"
+            },
+            "url": {
+              "type": "string",
+              "maxLength": 511,
+              "pattern": "^https://"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1900544
+            },
+            "allow_downgrade": {
+              "type": "boolean"
+            },
+            "reboot_delay_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 30000
+            }
+          },
+          "required": [
+            "firmware_id",
+            "version",
+            "url",
+            "sha256",
+            "size_bytes",
+            "allow_downgrade",
+            "reboot_delay_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

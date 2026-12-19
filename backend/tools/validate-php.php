@@ -1,0 +1,2 @@
+<?php
+$root=dirname(__DIR__);$iterator=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS));$failed=0;$count=0;foreach($iterator as$file){$path=$file->getPathname();if($file->getExtension()!=='php'||str_contains($path,DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR))continue;$count++;try{token_get_all(file_get_contents($path),TOKEN_PARSE);}catch(ParseError$error){fwrite(STDERR,$path.': '.$error->getMessage().PHP_EOL);$failed++;}}echo "PHP syntax: {$count} files, {$failed} failures".PHP_EOL;exit($failed?1:0);

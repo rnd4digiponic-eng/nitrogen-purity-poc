@@ -1,0 +1,58 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment: {MYSQL_DATABASE: nitropurity, MYSQL_USER: nitropurity, MYSQL_PASSWORD: change_me, MYSQL_ROOT_PASSWORD: root_change_me}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+    healthcheck: {test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_change_me"], interval: 5s, timeout: 3s, retries: 20}
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20}
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    ports: ["1883:1883"]
+    volumes: ["./mqtt-test-broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro", "mqtt-data:/mosquitto/data"]
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: app
+    env_file: ../backend/.env
+    volumes: ["../backend/storage:/var/www/html/storage"]
+    depends_on: {mysql: {condition: service_healthy}, redis: {condition: service_healthy}, mqtt: {condition: service_started}}
+  queue:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: app
+    env_file: ../backend/.env
+    command: ["php", "artisan", "queue:work", "redis", "--queue=dashboard", "--sleep=1", "--tries=5", "--timeout=30"]
+    restart: unless-stopped
+    stop_grace_period: 40s
+    depends_on: {backend: {condition: service_started}}
+  mqtt-worker:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: app
+    env_file: ../backend/.env
+    command: ["php", "artisan", "mqtt:consume"]
+    depends_on: {backend: {condition: service_started}, mqtt: {condition: service_started}}
+  scheduler:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: app
+    env_file: ../backend/.env
+    command: ["php", "artisan", "schedule:work"]
+    depends_on: {backend: {condition: service_started}}
+  nginx:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: web
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes: {mysql-data: {}, redis-data: {}, mqtt-data: {}}

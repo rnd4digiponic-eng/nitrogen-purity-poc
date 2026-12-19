@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/wifi.connected.schema.json",
+  "title": "Event wifi.connected",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "wifi.connected"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "backup",
+                "factory"
+              ]
+            },
+            "ssid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "rssi_dbm": {
+              "type": "integer",
+              "minimum": -127,
+              "maximum": 0
+            },
+            "ip_address": {
+              "type": "string",
+              "maxLength": 15
+            }
+          },
+          "required": [
+            "slot",
+            "ssid",
+            "rssi_dbm",
+            "ip_address"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

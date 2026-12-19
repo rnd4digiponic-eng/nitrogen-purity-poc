@@ -1,0 +1,8 @@
+{
+  "name": "@nitropurity/device-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node src/main.js", "test": "node --test test/*.test.js", "scenario:normal": "SIM_SCENARIO=scenarios/normal-measurement.json node src/main.js", "scenario:pressure": "SIM_SCENARIO=scenarios/overpressure-trip.json node src/main.js"},
+  "dependencies": {"mqtt": "^5.14.1"}
+}

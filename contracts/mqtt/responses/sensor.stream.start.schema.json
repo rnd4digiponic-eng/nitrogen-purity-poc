@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/sensor.stream.start.schema.json",
+  "title": "Response sensor.stream.start",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "sensor.stream.start"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "stream_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "interval_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000
+            },
+            "duration_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 600000
+            },
+            "started_uptime_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "sent_samples": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "stop_reason": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 39
+            },
+            "stopped_by_message_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "stream_id",
+              "interval_ms",
+              "duration_ms",
+              "started_uptime_ms"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "stream_id",
+              "sent_samples",
+              "stop_reason"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

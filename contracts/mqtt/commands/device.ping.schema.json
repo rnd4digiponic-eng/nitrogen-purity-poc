@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/device.ping.schema.json",
+  "title": "Command device.ping",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "device.ping"
+        },
+        "data": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/calibration.auto.start.schema.json",
+  "title": "Command calibration.auto.start",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "calibration.auto.start"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "target_oxygen_percent": {
+              "const": 20.95
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 10000,
+              "maximum": 600000
+            },
+            "acknowledge_ambient_assumption": {
+              "const": true
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 79
+            }
+          },
+          "required": [
+            "target_oxygen_percent",
+            "timeout_ms",
+            "acknowledge_ambient_assumption",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

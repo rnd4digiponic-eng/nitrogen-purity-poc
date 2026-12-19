@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/measurement.start.schema.json",
+  "title": "Command measurement.start",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "measurement.start"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "trigger": {
+              "type": "string",
+              "enum": [
+                "dashboard",
+                "schedule",
+                "api",
+                "maintenance"
+              ]
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 10000,
+              "maximum": 600000
+            },
+            "emit_samples": {
+              "type": "boolean"
+            },
+            "sample_interval_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000
+            },
+            "request_context": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "trigger",
+            "timeout_ms",
+            "emit_samples"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "emit_samples": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "emit_samples"
+                ]
+              },
+              "then": {
+                "required": [
+                  "sample_interval_ms"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "emit_samples": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "emit_samples"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "sample_interval_ms"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

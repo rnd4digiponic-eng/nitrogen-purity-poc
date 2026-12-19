@@ -1,0 +1,10 @@
+#include "diagnostics/health_monitor.h"
+#include "app/app_context.h"
+#include "tasks/application_task.h"
+#include "tasks/buzzer_task.h"
+#include "tasks/control_task.h"
+#include "tasks/lcd_debug_task.h"
+#include <Arduino.h>
+#include <esp_heap_caps.h>
+void HealthMonitor::begin(){lastLogMs_=millis();}
+void HealthMonitor::loop(){if(static_cast<uint32_t>(millis()-lastLogMs_)<60000)return;lastLogMs_=millis();Serial.printf("{\"event\":\"health\",\"free_heap\":%u,\"min_heap\":%u,\"largest_block\":%u,\"control_stack_hwm_bytes\":%u,\"application_stack_hwm_bytes\":%u,\"lcd_stack_hwm_bytes\":%u,\"outbox\":%u,\"command_feedback_queue_drops\":%u,\"command_valid_preemptions\":%u,\"command_valid_debounces\":%u,\"buzzer_pending_queue_full\":%u}\n",ESP.getFreeHeap(),ESP.getMinFreeHeap(),heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),controlStackHighWaterMarkBytes(),applicationStackHighWaterMarkBytes(),lcdStackHighWaterMarkBytes(),app.outboxStore.count(),commandFeedbackQueueDropCount(),commandValidPreemptionCount(),commandValidDebounceCount(),buzzerPendingQueueFullCount());}

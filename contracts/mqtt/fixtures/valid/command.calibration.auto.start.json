@@ -1,0 +1,12 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000013",
+  "name": "calibration.auto.start",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "target_oxygen_percent": 20.95,
+    "timeout_ms": 120000,
+    "acknowledge_ambient_assumption": true,
+    "reason": "ambient_assumed"
+  }
+}

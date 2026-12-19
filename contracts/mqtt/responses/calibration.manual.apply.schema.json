@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/calibration.manual.apply.schema.json",
+  "title": "Response calibration.manual.apply",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "calibration.manual.apply"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "calibration_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "method": {
+              "const": "manual"
+            },
+            "previous_factor": {
+              "type": "number"
+            },
+            "new_factor": {
+              "type": "number"
+            },
+            "persisted_to_nvs": {
+              "type": "boolean"
+            },
+            "config_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "calibration_id",
+              "method",
+              "previous_factor",
+              "new_factor",
+              "persisted_to_nvs",
+              "config_revision"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

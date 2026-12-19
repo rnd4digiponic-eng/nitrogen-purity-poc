@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/sensor.stream.stop.schema.json",
+  "title": "Response sensor.stream.stop",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "sensor.stream.stop"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "stream_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "sent_samples": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "stop_reason": {
+              "const": "command"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "stream_id",
+              "sent_samples",
+              "stop_reason"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

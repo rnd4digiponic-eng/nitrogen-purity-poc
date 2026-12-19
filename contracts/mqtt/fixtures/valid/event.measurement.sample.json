@@ -1,0 +1,20 @@
+{
+  "message_id": "20000000-0000-4000-8000-000000000008",
+  "name": "measurement.sample",
+  "occurred_at": "2026-08-31T11:00:00.000Z",
+  "time_valid": true,
+  "uptime_ms": 5000,
+  "boot_id": "bbce8c2f-1111-4d93-9000-123456789abc",
+  "sequence": 8,
+  "connection_seq": 1,
+  "data": {
+    "measurement_id": "a0000000-0000-4000-8000-000000000001",
+    "sample_index": 1,
+    "oxygen_raw_percent": 1,
+    "oxygen_calibrated_percent": 1,
+    "pp_o2_mbar": 1,
+    "pressure_mbar": 970,
+    "temperature_celsius": 1,
+    "stable_now": true
+  }
+}

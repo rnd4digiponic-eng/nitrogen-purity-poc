@@ -1,0 +1,16 @@
+{
+  "message_id": "30000000-0000-4000-8000-000000000021",
+  "name": "sensor.stream.start",
+  "status": "accepted",
+  "occurred_at": "2026-08-31T11:00:00.000Z",
+  "time_valid": true,
+  "uptime_ms": 5000,
+  "boot_id": "bbce8c2f-1111-4d93-9000-123456789abc",
+  "data": {
+    "stream_id": "a0000000-0000-4000-8000-000000000001",
+    "interval_ms": 1000,
+    "duration_ms": 1000,
+    "started_uptime_ms": 1
+  },
+  "error": null
+}

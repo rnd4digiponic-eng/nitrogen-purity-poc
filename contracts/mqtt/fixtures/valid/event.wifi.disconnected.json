@@ -1,0 +1,15 @@
+{
+  "message_id": "20000000-0000-4000-8000-000000000004",
+  "name": "wifi.disconnected",
+  "occurred_at": "2026-08-31T11:00:00.000Z",
+  "time_valid": true,
+  "uptime_ms": 5000,
+  "boot_id": "bbce8c2f-1111-4d93-9000-123456789abc",
+  "sequence": 4,
+  "connection_seq": 1,
+  "data": {
+    "slot": "primary",
+    "reason": "fixture",
+    "retry_in_ms": 1
+  }
+}

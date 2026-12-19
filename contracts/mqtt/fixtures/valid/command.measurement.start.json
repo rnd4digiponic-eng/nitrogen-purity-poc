@@ -1,0 +1,13 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000004",
+  "name": "measurement.start",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "trigger": "dashboard",
+    "timeout_ms": 120000,
+    "emit_samples": true,
+    "sample_interval_ms": 1000,
+    "request_context": "contract-test"
+  }
+}

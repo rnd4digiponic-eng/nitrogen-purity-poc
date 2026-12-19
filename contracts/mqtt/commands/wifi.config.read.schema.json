@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/wifi.config.read.schema.json",
+  "title": "Command wifi.config.read",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "wifi.config.read"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "include_passwords": {
+              "const": true
+            }
+          },
+          "required": [
+            "include_passwords"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

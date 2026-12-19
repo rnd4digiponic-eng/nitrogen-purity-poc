@@ -1,0 +1,15 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000012",
+  "name": "wifi.config.update",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "expected_revision": 3,
+    "slot": "backup",
+    "enabled": true,
+    "ssid": "Outlet-Backup",
+    "password": "password-backup",
+    "verify_timeout_ms": 45000,
+    "reason": "contract_test"
+  }
+}

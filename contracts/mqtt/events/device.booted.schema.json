@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/device.booted.schema.json",
+  "title": "Event device.booted",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "device.booted"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "reset_reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 31
+            },
+            "firmware_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 23
+            },
+            "previous_firmware_version": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 23
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "self_test_passed": {
+              "type": "boolean"
+            },
+            "pending_ota_command_id": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "reset_reason",
+            "firmware_version",
+            "previous_firmware_version",
+            "self_test_passed",
+            "pending_ota_command_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

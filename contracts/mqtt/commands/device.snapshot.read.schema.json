@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/device.snapshot.read.schema.json",
+  "title": "Command device.snapshot.read",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "device.snapshot.read"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "sections": {
+              "type": "array",
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "identity",
+                  "connectivity",
+                  "fsm",
+                  "sensor",
+                  "last_measurement",
+                  "calibration",
+                  "config",
+                  "firmware",
+                  "memory",
+                  "faults"
+                ]
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

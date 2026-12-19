@@ -1,0 +1,36 @@
+/* Firmware workbench uses the dashboard's shared tokens and controls. */
+.ota-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem}
+.ota-grid label{margin:0}.ota-upload{margin-top:1rem}.ota-upload textarea{min-height:88px}
+.ota-upload input[type=file]::file-selector-button{font:inherit;padding:.5rem;border:1px solid var(--border);background:var(--surface-soft);color:var(--ink);border-radius:6px;margin-right:.6rem;cursor:pointer}
+.ota-read-value{padding:.55rem .7rem;margin-top:.35rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-soft)}
+.ota-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.8rem}
+.ota-pagination{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.7rem;align-items:center;font-size:.75rem;color:var(--muted);margin-top:.8rem}
+.ota-pagination .ota-actions{margin:0}.ota-filter{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;margin-bottom:1rem}
+.ota-filter label{flex:1 1 180px;margin:0}.ota-filter .ota-actions{margin:0}
+.ota-table{min-width:0}.ota-table td{vertical-align:middle}.ota-table small{display:block;margin-top:.2rem}
+.ota-table .badge{white-space:normal;max-width:100%}.ota-table button{min-height:40px}
+.ota-help{margin:0}.ota-help>summary{font:inherit;color:var(--accent);border:0;width:auto;height:auto;border-radius:0;padding:.25rem 0}
+.ota-help .help-tip-content{white-space:normal;text-transform:none;letter-spacing:normal;font-weight:400;font-size:.8rem;line-height:1.6}
+.ota-version{background:var(--accent-soft);border:1px solid var(--border);border-radius:10px;padding:1rem}
+.ota-version span{display:block;color:var(--muted);font-size:.8rem}.ota-version strong{display:block;font-size:1.7rem;color:var(--accent);margin:.4rem 0;overflow-wrap:anywhere}
+.ota-dialog{width:min(720px,calc(100vw - 2rem))}.ota-dialog dl{margin:1rem 0}.ota-dialog .hash{max-width:none;white-space:normal}
+.ota-dialog .ota-actions{justify-content:flex-end}.ota-dialog .ota-note{white-space:pre-wrap;padding:.9rem;background:var(--surface-soft);border:1px solid var(--border);border-radius:8px;font-size:.83rem;overflow-wrap:anywhere}
+.ota-review-versions{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.8rem;padding:1rem;border-radius:10px;background:var(--accent-soft)}
+.ota-review-versions small,.ota-review-versions strong{display:block}.ota-review-versions strong{font-size:1.4rem;overflow-wrap:anywhere}
+.ota-progress-label{display:flex;justify-content:space-between;font-size:.8rem;margin:.7rem 0}
+.ota-progress{display:block;width:100%;height:8px;border:0;border-radius:6px;overflow:hidden;background:var(--border);accent-color:var(--accent)}
+.ota-progress::-webkit-progress-bar{background:var(--border)}.ota-progress::-webkit-progress-value{background:var(--accent)}
+.ota-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem;border-top:1px solid var(--border);margin-top:1rem;padding-top:.8rem;font-size:.8rem}
+.ota-result p{margin:0;flex:1 1 250px}[data-ota-feedback]:empty{display:none}[data-ota-feedback]{font-size:.82rem;margin:1rem 0 0}
+.ota-mobile-help{display:none}.ota-mobile-help .help-tip{margin:0}
+@media(max-width:760px){
+.ota-grid{grid-template-columns:1fr}.ota-filter label{flex-basis:100%}.ota-table,.ota-table tbody,.ota-table tr,.ota-table td{display:block;width:100%}
+.ota-table thead{display:none}
+.ota-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.85rem;gap:.7rem 1rem;border-bottom:1px solid var(--border)}
+.ota-table tr:last-child{border-bottom:0}.ota-table td{padding:0;border:0;min-width:0;overflow-wrap:anywhere}
+.ota-table td::before{content:attr(data-label);display:block;color:var(--muted);font-size:.68rem;margin-bottom:.25rem}
+.ota-table td.ota-wide{grid-column:1/-1}.ota-table td.ota-wide::before{display:none}.ota-table button{min-height:44px}
+.ota-mobile-help{display:flex;gap:1.5rem;margin-bottom:.7rem;font-size:.8rem}.ota-help>summary{min-height:44px;display:flex;align-items:center}
+}
+
+[data-panel="deployments"] .section-title .badge{white-space:normal;max-width:100%}

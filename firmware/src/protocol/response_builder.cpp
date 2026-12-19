@@ -1,0 +1,6 @@
+#include "protocol/response_builder.h"
+
+JsonObject ResponseBuilder::begin(const char*id,const char*name,ResponseStatus status,const char*at,bool valid,uint32_t uptime,const char*boot){doc_.clear();doc_["message_id"]=id;doc_["name"]=name;doc_["status"]=responseStatusName(status);if(valid)doc_["occurred_at"]=at;else doc_["occurred_at"]=nullptr;doc_["time_valid"]=valid;doc_["uptime_ms"]=uptime;doc_["boot_id"]=boot;JsonObject data=doc_["data"].to<JsonObject>();if(status==ResponseStatus::Accepted||status==ResponseStatus::Completed)doc_["error"]=nullptr;else{JsonObject error=doc_["error"].to<JsonObject>();error["code"]="INTERNAL_ERROR";error["message"]="Operasi gagal.";error["details"].to<JsonObject>();error["retryable"]=false;}return data;}
+void ResponseBuilder::setError(const char*code,const char*message,bool retryable){JsonObject error=doc_["error"].is<JsonObject>()?doc_["error"].as<JsonObject>():doc_["error"].to<JsonObject>();error["code"]=code;error["message"]=message;error["retryable"]=retryable;if(!error["details"].is<JsonObject>())error["details"].to<JsonObject>();}
+JsonObject ResponseBuilder::errorDetails(){return doc_["error"]["details"].as<JsonObject>();}
+size_t ResponseBuilder::serialize(char*out,size_t cap){const size_t required=measureJson(doc_);if(required+1>cap)return 0;return serializeJson(doc_,out,cap);}

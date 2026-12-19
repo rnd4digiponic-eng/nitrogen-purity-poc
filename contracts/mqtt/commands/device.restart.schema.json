@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/device.restart.schema.json",
+  "title": "Command device.restart",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "device.restart"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "delay_ms": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 10000
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 79
+            }
+          },
+          "required": [
+            "delay_ms",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

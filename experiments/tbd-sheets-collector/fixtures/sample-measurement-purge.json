@@ -1,0 +1,41 @@
+{
+  "description": "Rekaman simulasi purge N2 LuminOx (1 Hz, factor=1.04, reset timer 1x di idx=35, lock di idx=46 + ekor tunak s.d. idx=60 untuk evaluasi Matriks_TBD P0-P6 & Noise Floor P95)",
+  "hardware_id": "fcb46756d408",
+  "measurement_id": "10000000-0000-4000-8000-000000000099",
+  "boot_id": "bbce8c2f-1111-4d93-9000-123456789abc",
+  "config": {
+    "window_samples": 10,
+    "min_stable_duration_ms": 10000,
+    "max_range_percent": 0.05,
+    "max_stddev_percent": 0.02,
+    "max_abs_slope_percent_per_s": 0.005,
+    "calibration_factor": 1.04,
+    "other_gases_percent": 0.0,
+    "timeout_s": 120
+  },
+  "raw_sequence": [
+    20.14, 13.40, 8.20, 4.80, 2.70, 1.55, 0.98, 0.72, 0.58, 0.55,
+    0.53, 0.52, 0.50, 0.49, 0.47, 0.46, 0.44, 0.43, 0.41, 0.40,
+    0.38, 0.37, 0.35, 0.34, 0.32, 0.31, 0.30, 0.29, 0.29, 0.29,
+    0.29, 0.29, 0.29, 0.29, 0.26, 0.29, 0.29, 0.29, 0.29, 0.28,
+    0.29, 0.29, 0.28, 0.29, 0.29, 0.28, 0.29, 0.29, 0.28, 0.29,
+    0.28, 0.29, 0.29, 0.28, 0.29, 0.29, 0.28, 0.29, 0.29, 0.29
+  ],
+  "base_uptime_ms": 900000,
+  "emitted_event_count_before_close": 45,
+  "completed_summary": {
+    "sample_count": 46,
+    "oxygen_raw_percent": 0.287,
+    "calibration_factor": 1.04,
+    "oxygen_calibrated_percent": 0.29848,
+    "other_gases_percent": 0.0,
+    "nitrogen_percent_calculated": 99.70152,
+    "pp_o2_mbar": 2.91,
+    "pressure_mbar": 972.4,
+    "temperature_celsius": 30.2,
+    "window_range_percent": 0.0104,
+    "window_stddev_percent": 0.004766,
+    "window_slope_percent_per_s": -0.000567,
+    "quality": "stable"
+  }
+}

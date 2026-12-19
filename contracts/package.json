@@ -1,0 +1,7 @@
+{
+  "name": "@nitropurity/contracts",
+  "private": true,
+  "type": "module",
+  "scripts": {"generate": "node generate-contracts.mjs", "test": "node validate-contracts.mjs"},
+  "dependencies": {"@apidevtools/swagger-parser": "^12.1.0", "ajv": "^8.17.1", "ajv-formats": "^3.0.1"}
+}

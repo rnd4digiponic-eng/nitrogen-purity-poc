@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/sensor.stream.sample.schema.json",
+  "title": "Event sensor.stream.sample",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "sensor.stream.sample"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "stream_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "sample_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "oxygen_raw_percent": {
+              "type": "number"
+            },
+            "oxygen_calibrated_percent": {
+              "type": "number"
+            },
+            "pp_o2_mbar": {
+              "type": "number"
+            },
+            "pressure_mbar": {
+              "type": "number"
+            },
+            "temperature_celsius": {
+              "type": "number"
+            },
+            "sensor_status": {
+              "type": "string",
+              "maxLength": 4
+            }
+          },
+          "required": [
+            "stream_id",
+            "sample_index",
+            "oxygen_raw_percent",
+            "oxygen_calibrated_percent",
+            "pp_o2_mbar",
+            "pressure_mbar",
+            "temperature_celsius",
+            "sensor_status"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/commands/calibration.manual.apply.schema.json",
+  "title": "Command calibration.manual.apply",
+  "allOf": [
+    {
+      "$ref": "../command-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "calibration.manual.apply"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "factor": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 1.5
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 119
+            }
+          },
+          "required": [
+            "factor",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

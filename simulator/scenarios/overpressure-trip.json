@@ -1,0 +1,1 @@
+{"name":"overpressure interlock","interval_ms":20,"samples":[{"oxygen_raw_percent":1.2,"pressure_mbar":1090,"temperature_celsius":25,"pp_o2_mbar":13.1,"stable":false},{"oxygen_raw_percent":0.9,"pressure_mbar":1160,"temperature_celsius":25,"pp_o2_mbar":10.4,"stable":false}]}

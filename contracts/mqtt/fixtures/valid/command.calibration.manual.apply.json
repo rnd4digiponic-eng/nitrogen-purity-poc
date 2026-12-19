@@ -1,0 +1,10 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000014",
+  "name": "calibration.manual.apply",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "factor": 1.0525,
+    "reason": "reference_analyzer"
+  }
+}

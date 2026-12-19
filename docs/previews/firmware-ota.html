@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview UI · Firmware & OTA</title>
+  <link rel="stylesheet" href="../../backend/resources/css/dashboard.css">
+  <link rel="stylesheet" href="firmware-ota.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Lewati navigasi</a>
+<aside class="sidebar" aria-label="Navigasi preview">
+  <div class="brand"><span class="brand-mark">N₂</span><div><strong>Nitrogen Purity</strong><small>Pemantauan & Kendali</small></div></div>
+  <nav>
+    <p class="nav-heading">Perangkat contoh</p>
+    <button class="nav-link" data-page="device">Pembaruan firmware</button>
+    <p class="nav-heading">Pengelolaan</p>
+    <button class="nav-link active" data-page="library">Firmware & OTA</button>
+  </nav>
+  <div class="sidebar-footer">Nitrogen Purity <b>V1</b><br>Preview rancangan · data contoh</div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div class="breadcrumb"><span>Dashboard</span><b>/</b><strong id="crumb">Firmware & OTA</strong></div><button class="secondary" id="theme">Tema terang</button></header>
+  <div class="preview-controls" aria-label="Pengaturan preview">
+    <div><b>PREVIEW UI</b><small>Semua aksi hanya simulasi lokal. Tidak terhubung ke perangkat.</small></div>
+    <label>Halaman<select id="page"><option value="library">Firmware & OTA</option><option value="device">Pembaruan perangkat</option></select></label>
+    <label>Keadaan<select id="scenario"><option value="ready">Siap diperbarui</option><option value="empty">Pustaka kosong</option><option value="draft">Hanya draft</option><option value="downloading">Mengunduh · 45%</option><option value="downloaded">Menunggu hasil setelah restart</option><option value="completed">Pembaruan berhasil</option><option value="failed">Pembaruan gagal</option><option value="timeout">Hasil akhir belum diterima</option><option value="offline">Perangkat offline</option><option value="busy">Perangkat sedang mengukur</option><option value="downgrade">Versi lebih rendah</option></select></label>
+  </div>
+  <main class="content" id="main"></main>
+</div>
+<dialog class="technical-dialog ota-dialog" id="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title"></h2><button class="secondary" data-close aria-label="Tutup dialog">Tutup</button></header><div id="dialog-body"></div></dialog>
+<script src="firmware-ota.js"></script>
+</body>
+</html>

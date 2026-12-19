@@ -1,0 +1,102 @@
+services:
+  - type: web
+    name: nitrogen-purity-poc
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeploy: true
+    dockerfilePath: ./infra/cloud/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Nitrogen Purity
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_TIMEZONE
+        value: UTC
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE
+        value: nitropurity
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/cert.pem
+      - key: CACHE_STORE
+        value: file
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: DB_QUEUE
+        value: dashboard
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: MQTT_TLS
+        value: "false"
+      - key: MQTT_NAMESPACE
+        value: nitropurity
+      - key: MQTT_CONTRACT_DIR
+        value: /var/www/contracts/mqtt
+      - key: MQTT_CONSUMER_CLIENT_ID
+        value: nitropurity-worker-render-poc
+      - key: MQTT_PUBLISHER_CLIENT_PREFIX
+        value: nitropurity-api-render-poc
+      - key: POS_MEASUREMENT_FRESHNESS_SECONDS
+        value: "86400"
+      - key: FIRMWARE_DISK
+        value: local
+      - key: FIRMWARE_DIRECTORY
+        value: private/firmware
+      - key: FIRMWARE_DOWNLOAD_TTL_SECONDS
+        value: "900"
+      - key: COMMAND_TERMINAL_GRACE_SECONDS
+        value: "120"
+      - key: OTA_TERMINAL_TIMEOUT_SECONDS
+        value: "1800"
+      - key: CLOUD_OUTLET_TIMEZONE
+        value: Asia/Jakarta
+      - key: APP_KEY
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MQTT_HOST
+        sync: false
+      - key: MQTT_PORT
+        sync: false
+      - key: MQTT_USERNAME
+        sync: false
+      - key: MQTT_PASSWORD
+        sync: false
+      - key: CLOUD_SUPERADMIN_EMAIL
+        sync: false
+      - key: CLOUD_SUPERADMIN_PASSWORD
+        sync: false
+      - key: CLOUD_OWNER_CODE
+        sync: false
+      - key: CLOUD_OWNER_NAME
+        sync: false
+      - key: CLOUD_OUTLET_CODE
+        sync: false
+      - key: CLOUD_OUTLET_NAME
+        sync: false
+      - key: CLOUD_OUTLET_ADDRESS
+        sync: false
+      - key: CLOUD_DEVICE_HARDWARE_ID
+        sync: false
+      - key: CLOUD_DEVICE_NAME
+        sync: false
+

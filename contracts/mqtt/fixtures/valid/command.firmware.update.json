@@ -1,0 +1,15 @@
+{
+  "message_id": "10000000-0000-4000-8000-000000000016",
+  "name": "firmware.update",
+  "issued_at": "2026-08-31T10:00:00.000Z",
+  "expires_at": "2026-08-31T10:01:00.000Z",
+  "data": {
+    "firmware_id": "f0000000-0000-4000-8000-000000000001",
+    "version": "1.1.0",
+    "url": "https://api.example.test/device-firmware-download/token",
+    "sha256": "4f4c92f83bba8a5a8df6a2eb2f2eb079f4196c508a690b8b8baafcbf10bc0011",
+    "size_bytes": 1089536,
+    "allow_downgrade": false,
+    "reboot_delay_ms": 3000
+  }
+}

@@ -1,0 +1,54 @@
+FROM node:22-alpine AS assets
+WORKDIR /build
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY backend/resources ./resources
+COPY backend/vite.config.js ./vite.config.js
+RUN npm run build
+
+FROM php:8.4-fpm-alpine AS runtime
+RUN apk add --no-cache \
+      ca-certificates \
+      icu-dev \
+      libzip-dev \
+      unzip \
+      git \
+      nginx \
+      supervisor \
+      su-exec \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql pcntl intl opcache
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /var/www/html
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-progress
+
+COPY backend/ .
+RUN rm -f public/hot
+COPY contracts/ /var/www/contracts/
+COPY --from=assets /build/public/build ./public/build
+
+RUN composer dump-autoload --optimize --no-dev \
+ && rm -f /etc/nginx/http.d/default.conf \
+ && mkdir -p /etc/nginx/templates /etc/supervisor/conf.d /run/nginx \
+      /var/lib/nginx/tmp/client_body /var/lib/nginx/tmp/fastcgi \
+      storage/framework/cache/data \
+      storage/framework/sessions \
+      storage/framework/views \
+      storage/logs \
+      storage/app/private/firmware \
+      bootstrap/cache \
+ && chown -R www-data:www-data storage bootstrap/cache /run/nginx /var/lib/nginx
+
+COPY infra/cloud/php-render.ini /usr/local/etc/php/conf.d/99-render.ini
+COPY infra/cloud/php-fpm-render.conf /usr/local/etc/php-fpm.d/zz-render.conf
+COPY infra/cloud/nginx.render.conf /etc/nginx/nginx.conf
+COPY infra/cloud/site.render.conf.template /etc/nginx/templates/site.render.conf.template
+COPY infra/cloud/supervisord.render.conf /etc/supervisor/conf.d/supervisord.conf
+COPY infra/cloud/bootstrap-cloud.php /usr/local/bin/bootstrap-cloud.php
+COPY infra/cloud/entrypoint-render.sh /usr/local/bin/entrypoint-render.sh
+RUN chmod +x /usr/local/bin/entrypoint-render.sh
+
+EXPOSE 10000
+ENTRYPOINT ["/usr/local/bin/entrypoint-render.sh"]
+

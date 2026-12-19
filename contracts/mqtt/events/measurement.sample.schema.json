@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/events/measurement.sample.schema.json",
+  "title": "Event measurement.sample",
+  "allOf": [
+    {
+      "$ref": "../event-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "measurement.sample"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "measurement_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "sample_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "oxygen_raw_percent": {
+              "type": "number"
+            },
+            "oxygen_calibrated_percent": {
+              "type": "number"
+            },
+            "pp_o2_mbar": {
+              "type": "number"
+            },
+            "pressure_mbar": {
+              "type": "number"
+            },
+            "temperature_celsius": {
+              "type": "number"
+            },
+            "stable_now": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "measurement_id",
+            "sample_index",
+            "oxygen_raw_percent",
+            "oxygen_calibrated_percent",
+            "pp_o2_mbar",
+            "pressure_mbar",
+            "temperature_celsius",
+            "stable_now"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "data"
+      ]
+    }
+  ]
+}

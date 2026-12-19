@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/device.restart.schema.json",
+  "title": "Response device.restart",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "device.restart"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "restart_in_ms": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 10000
+            },
+            "solenoid_open": {
+              "type": "boolean"
+            },
+            "restart_reason": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 79
+            },
+            "firmware_version": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 23
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "restart_in_ms",
+              "solenoid_open"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "restart_reason",
+              "firmware_version"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

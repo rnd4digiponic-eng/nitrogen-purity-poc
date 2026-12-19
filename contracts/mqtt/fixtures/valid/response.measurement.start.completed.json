@@ -1,0 +1,29 @@
+{
+  "message_id": "30000000-0000-4000-8000-000000000012",
+  "name": "measurement.start",
+  "status": "completed",
+  "occurred_at": "2026-08-31T11:00:00.000Z",
+  "time_valid": true,
+  "uptime_ms": 5000,
+  "boot_id": "bbce8c2f-1111-4d93-9000-123456789abc",
+  "data": {
+    "measurement_id": "a0000000-0000-4000-8000-000000000001",
+    "started_at": "2026-08-31T11:00:00.000Z",
+    "completed_at": "2026-08-31T11:00:00.000Z",
+    "duration_ms": 1,
+    "oxygen_raw_percent": 1,
+    "calibration_factor": 1,
+    "oxygen_calibrated_percent": 1,
+    "other_gases_percent": 1,
+    "nitrogen_percent_calculated": 1,
+    "pp_o2_mbar": 1,
+    "pressure_mbar": 970,
+    "temperature_celsius": 1,
+    "sample_count": 1,
+    "window_range_percent": 1,
+    "window_stddev_percent": 1,
+    "window_slope_percent_per_s": 1,
+    "quality": "stable"
+  },
+  "error": null
+}

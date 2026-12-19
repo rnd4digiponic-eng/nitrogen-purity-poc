@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/sensor.read.schema.json",
+  "title": "Response sensor.read",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "sensor.read"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "sampled_at": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "age_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "oxygen_raw_percent": {
+              "type": "number"
+            },
+            "calibration_factor": {
+              "type": "number"
+            },
+            "oxygen_calibrated_percent": {
+              "type": "number"
+            },
+            "pp_o2_mbar": {
+              "type": "number"
+            },
+            "pressure_mbar": {
+              "type": "number"
+            },
+            "temperature_celsius": {
+              "type": "number"
+            },
+            "sensor_status": {
+              "type": "string",
+              "maxLength": 4
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "sampled_at",
+              "age_ms",
+              "oxygen_raw_percent",
+              "calibration_factor",
+              "oxygen_calibrated_percent",
+              "pp_o2_mbar",
+              "pressure_mbar",
+              "temperature_celsius",
+              "sensor_status"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

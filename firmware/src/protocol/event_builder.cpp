@@ -1,0 +1,3 @@
+#include "protocol/event_builder.h"
+JsonObject EventBuilder::begin(const char*id,const char*name,const char*at,bool valid,uint32_t uptime,const char*boot,uint32_t sequence,uint32_t connection){doc_.clear();doc_["message_id"]=id;doc_["name"]=name;if(valid)doc_["occurred_at"]=at;else doc_["occurred_at"]=nullptr;doc_["time_valid"]=valid;doc_["uptime_ms"]=uptime;doc_["boot_id"]=boot;doc_["sequence"]=sequence;doc_["connection_seq"]=connection;return doc_["data"].to<JsonObject>();}
+size_t EventBuilder::serialize(char*out,size_t cap){const size_t needed=measureJson(doc_);if(needed+1>cap)return 0;return serializeJson(doc_,out,cap);}

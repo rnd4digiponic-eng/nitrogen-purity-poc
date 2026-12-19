@@ -1,0 +1,17 @@
+{
+  "name": "@nitropurity/exp-tbd-sheets-collector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated MQTT-to-Google-Sheets collector and TBD stability simulation runner for Nitrogen Purity V1.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/collector.mjs",
+    "dry-run": "node src/replay.mjs --dry-run",
+    "replay": "node src/replay.mjs --send-live",
+    "test": "node --test test/*.test.mjs"
+  }
+}
+

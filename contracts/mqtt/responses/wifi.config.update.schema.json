@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nitropurity.local/schemas/mqtt/responses/wifi.config.update.schema.json",
+  "title": "Response wifi.config.update",
+  "allOf": [
+    {
+      "$ref": "../response-envelope.schema.json"
+    },
+    {
+      "properties": {
+        "name": {
+          "const": "wifi.config.update"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "completed",
+            "rejected",
+            "failed"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "backup"
+              ]
+            },
+            "phase": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 31
+            },
+            "previous_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "committed": {
+              "type": "boolean"
+            },
+            "wifi_revision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "active_slot": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "backup",
+                "factory",
+                "none"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "data"
+      ]
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "slot",
+              "phase",
+              "previous_revision"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "required": [
+              "slot",
+              "verified",
+              "committed",
+              "wifi_revision",
+              "active_slot"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
