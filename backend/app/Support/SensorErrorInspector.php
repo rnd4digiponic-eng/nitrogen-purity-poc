@@ -37,24 +37,6 @@ final class SensorErrorInspector
         ];
     }
 
-    public static function isTemperatureOnlyOutOfRange(
-        ?string $code,
-        ?string $rawFrame,
-        float $firmwareMaxC = self::FIRMWARE_MAX_TEMP_CELSIUS,
-        float $maxRecoverableC = 60.0,
-    ): ?float {
-        if ($code !== 'LUMINOX_VALUE_OUT_OF_RANGE') {
-            return null;
-        }
-        $parsed = self::parseRawFrame($rawFrame);
-        if ($parsed === null || ! self::otherReadingsWithinSpec($parsed)) {
-            return null;
-        }
-        $temp = $parsed['temperature_c'];
-
-        return ($temp > $firmwareMaxC && $temp <= $maxRecoverableC) ? $temp : null;
-    }
-
     public static function summarizeSensorError(?string $code, ?string $rawFrame): ?array
     {
         if ($code === 'LUMINOX_VALUE_OUT_OF_RANGE') {
