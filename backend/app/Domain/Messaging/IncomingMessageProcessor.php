@@ -162,10 +162,14 @@ final class IncomingMessageProcessor {
  private function storeMeasurementSample(Device $d,array $p):void
  {
   $x=$p['data'];
-  $measurement=Measurement::query()->firstOrCreate(
-   ['id'=>$x['measurement_id']],
-   ['device_id'=>$d->id,'owner_id'=>$d->current_owner_id,'outlet_id'=>$d->current_outlet_id,'status'=>'active','trigger'=>'remote','started_at'=>$p['occurred_at'],'sample_count'=>0]
-  );
+  // Strict V2.4 isolation: only attach samples to measurements initiated by
+  // this backend for this device; never create orphan active measurements
+  // from external commands whose terminal response this backend ignores.
+  $measurement=Measurement::query()
+   ->whereKey($x['measurement_id'])
+   ->where('device_id',$d->id)
+   ->first();
+  if(!$measurement)return;
   DB::table('measurement_samples')->updateOrInsert(
    ['measurement_id'=>$measurement->id,'sample_index'=>(int)$x['sample_index']],
    // Query Builder bypasses datetime casts; bind UTC for SQL, preserving unknown device time.
