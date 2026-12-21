@@ -129,7 +129,10 @@ final class ActivityHistory
         if ($kind === 'alarm') {
             $alarm = DB::table('device_alarms')->where('device_id', $device->id)->where('alarm_id', $id)->first();
             abort_unless($alarm, 404);
-            return ['kind' => 'alarm', 'entry' => $alarm, 'related' => null];
+            $cause = $alarm->code === 'SENSOR_FRAME_TIMEOUT'
+                ? SensorErrorInspector::classifyAlarmCause($device->id, null, $alarm->raised_at)
+                : null;
+            return ['kind' => 'alarm', 'entry' => $alarm, 'related' => null, 'cause_note' => $cause['summary'] ?? null];
         }
         $command = DeviceCommand::query()->where('device_id', $device->id)->whereKey($id)->firstOrFail();
         $related = null;

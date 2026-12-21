@@ -10,6 +10,9 @@
 <div class="activity-history" data-history-snapshot="{{ hash('sha256', json_encode([$alarms, $measurements, $commands, $history['alarms']->total(), $history['measurements']->total(), $history['commands']->total()])) }}">
 @endif
 @if(in_array($section, ['history','safety']))
+@php
+    $alarmCauseNotes = \App\Support\SensorErrorInspector::notesForAlarms($device->id, $alarms);
+@endphp
 <section id="alarm-history">
     <div class="section-title"><h2>{{ $section === 'history' ? 'Riwayat alarm' : 'Alarm terakhir' }}</h2></div>
     <div class="table-wrap"><table><thead><tr><th>Rincian</th><th>Waktu muncul</th><th><details class="help-tip help-tip-text alarm-level-help" data-hover-help><summary aria-describedby="alarm-level-help">Tingkat</summary><span class="help-tip-content" id="alarm-level-help" role="tooltip">warning: kondisi perlu diperhatikan. error: gangguan fungsi atau pembacaan. critical: gangguan kritis, termasuk proteksi keselamatan.</span></details></th><th>Pesan</th><th>Kondisi</th></tr></thead><tbody>
@@ -20,7 +23,7 @@
         <tr><td><a class="technical-toggle" href="{{ url('/devices/'.$device->id).'?activity_kind=alarm&activity_detail='.$alarm->alarm_id }}" data-activity-detail="{{ $alarm->alarm_id }}" data-activity-kind="alarm" aria-haspopup="dialog">Rincian</a></td>
             <td class="history-time">{{ \App\Support\DashboardTime::display($alarm->raised_at) }}</td>
             <td><span class="badge badge-{{ $tone }}">{{ $severity }}</span></td>
-            <td>{{ $activity::description($alarm->code) }}</td>
+            <td>{{ $activity::description($alarm->code) }}@if(!empty($alarmCauseNotes[$alarm->alarm_id]))<br><small class="hint">{{ $alarmCauseNotes[$alarm->alarm_id] }}</small>@endif</td>
             <td><span class="badge badge-{{ $alarm->cleared_at ? 'ok' : 'bad' }}">{{ $alarm->cleared_at ? 'Pulih' : 'Aktif' }}</span></td>
         </tr>
     @empty<tr><td colspan="5">{{ $section === 'history' ? 'Tidak ada alarm yang sesuai dengan filter.' : 'Tidak ada alarm.' }}</td></tr>@endforelse

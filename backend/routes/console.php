@@ -14,6 +14,8 @@ foreach (SchedulerHealth::TASKS as $task) {
         ->onFailure(fn () => app(SchedulerHealth::class)->completed($task, false));
 }
 
+Schedule::command('faults:auto-reset-temperature')->everyMinute()->onOneServer()->withoutOverlapping();
+
 Schedule::command('queue:prune-failed --hours=168')->daily()->onOneServer();
 Schedule::call(fn () => DB::table('firmware_download_tokens')->where('expires_at', '<', now('UTC'))->delete())
     ->hourly()->name('firmware-download-tokens:prune')->onOneServer();

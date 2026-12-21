@@ -12,6 +12,9 @@
         <article class="safety-fault">
             <div class="safety-fault-heading"><strong>{{ $fault['label'] }}</strong><span class="badge badge-{{ $tone }}">{{ $severity }}</span></div>
             <p class="hint">{{ $fault['latched'] ? 'Memerlukan reset' : 'Mengikuti kondisi perangkat' }} · {{ \App\Support\DashboardTime::display($fault['raised_at'], 'Waktu muncul belum tersedia') }}</p>
+            @if(!empty($fault['cause_note']))
+                <p class="hint">{{ $fault['cause_note'] }}</p>
+            @endif
             @if($fault['latched'])
                 <p class="hint">{{ $fault['eligible'] === true ? 'Perangkat mengizinkan permintaan reset pada laporan terakhir.' : ($fault['eligible'] === false ? 'Syarat reset belum terpenuhi.' : 'Perbarui kondisi untuk memeriksa syarat reset.') }}</p>
                 @if(is_numeric($fault['safe_ms']) && is_numeric($fault['required_ms']) && $fault['required_ms'] > 0)

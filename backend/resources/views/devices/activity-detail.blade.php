@@ -13,6 +13,7 @@
         <dl><dt>Tingkat</dt><dd><span class="badge badge-{{ $tone }}">{{ $severity }}</span></dd>
             <dt>Kondisi</dt><dd>{{ $entry->cleared_at ? 'Pulih' : 'Aktif' }}</dd>
             <dt>Pesan</dt><dd>{{ $presenter::description($entry->code) }}</dd>
+            @if(!empty($cause_note))<dt>Penyebab terdeteksi</dt><dd>{{ $cause_note }}</dd>@endif
             <dt>Kode</dt><dd><code>{{ $presenter::safeCode($entry->code) }}</code></dd>
             <dt>Muncul</dt><dd>{{ \App\Support\DashboardTime::display($entry->raised_at, milliseconds: true) }}</dd>
             <dt>Pulih</dt><dd>{{ \App\Support\DashboardTime::display($entry->cleared_at, 'Belum pulih', milliseconds: true) }}</dd>

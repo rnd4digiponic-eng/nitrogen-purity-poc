@@ -45,8 +45,12 @@ final class SafetyPresentation
             // An uptime is not a wall-clock timestamp. Only event history provides the latter.
             $raisedAt = $fault['raised_at'] ?? DB::table('device_alarms')->where('device_id', $device->id)
                 ->where('code', $code)->whereNull('cleared_at')->orderByDesc('raised_at')->value('raised_at');
+            $cause = $code === 'SENSOR_FRAME_TIMEOUT'
+                ? SensorErrorInspector::classifyAlarmCause($device->id, $device->state?->boot_id, $raisedAt)
+                : null;
             $rows[] = ['code'=>$code, 'label'=>FaultPresentation::label($code), 'severity'=>$fault['severity'] ?? 'error',
                 'latched'=>($fault['latched'] ?? false) === true, 'eligible'=>$fault['reset_eligible'] ?? null, 'raised_at'=>$raisedAt,
+                'cause_note'=>$cause['summary'] ?? null,
                 'safe_ms'=>$details['safe_duration_ms'] ?? null, 'required_ms'=>$details['required_duration_ms'] ?? null];
         }
         $valve = $readings['valve'];
