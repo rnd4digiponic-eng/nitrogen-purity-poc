@@ -7,6 +7,8 @@ test('menu search recognizes Indonesian, English aliases and typos', () => {
     assert.ok(menuScore('konfigrasi', 'Konfigurasi', 'config') > 0);
     assert.ok(menuScore('wi-fi', 'Wi-Fi', 'wifi') > 0);
     assert.ok(menuScore('DEVICE', 'Ringkasan & perangkat', '/') > 0);
+    assert.ok(menuScore('audit perintah', 'Audit perintah', '/audit/commands') > 0);
+    assert.ok(menuScore('lacak id', 'Audit perintah', '/audit/commands') > 0);
     assert.ok(menuScore('pengguna', 'Pengguna & akses', '/access') > menuScore('penggna', 'Pengguna & akses', '/access'));
 });
 test('menu search requires all query terms and rejects unrelated queries', () => {

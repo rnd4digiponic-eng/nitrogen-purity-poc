@@ -51,5 +51,8 @@
             <h3>Operasi terkait</h3>
             <a class="technical-toggle" href="{{ url('/devices/'.$device->id).'?activity_kind=command&activity_detail='.$related->message_id }}" data-activity-detail="{{ $related->message_id }}" data-activity-kind="command">{{ \App\Support\OperatorLabels::operation($related->name) }} · {{ $related->message_id }}</a>
         @endif
+        @if(auth()->user()->hasPermission('audit.view', $device->current_owner_id))
+            <p><a href="{{ route('audit.commands', ['id' => $entry->message_id]) }}">Buka audit lengkap perintah &rarr;</a></p>
+        @endif
     @endif
 </div>

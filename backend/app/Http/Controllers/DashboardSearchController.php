@@ -4,7 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Application\DeviceAccessService;
 use App\Domain\Fleet\Device;
+use App\Domain\Messaging\DeviceCommand;
+use App\Support\ActivityHistory;
+use App\Support\OperatorLabels;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 final class DashboardSearchController
 {
@@ -23,6 +27,22 @@ final class DashboardSearchController
                 $results[] = ['label' => $device->name, 'detail' => $device->hardware_id,
                     'url' => route('devices.show', $device), 'score' => $score];
                 usort($results, fn ($a, $b) => ($b['score'] <=> $a['score']) ?: strcmp($a['label'], $b['label']));
+                $results = array_slice($results, 0, 8);
+            }
+        }
+        if (Str::isUuid($query) && $request->user()->hasPermission('audit.view')) {
+            $command = DeviceCommand::query()
+                ->with('device:id,name,hardware_id,current_owner_id')
+                ->whereKey($query)
+                ->first();
+            if ($command && $command->device && $access->allows($request->user(), $command->device, 'audit.view')) {
+                array_unshift($results, [
+                    'kind' => 'command',
+                    'label' => OperatorLabels::operation($command->name).' · '.ActivityHistory::commandLabel($command),
+                    'detail' => $command->device->name.' · '.$command->message_id,
+                    'url' => route('audit.commands', ['id' => $command->message_id]),
+                    'score' => 110,
+                ]);
                 $results = array_slice($results, 0, 8);
             }
         }

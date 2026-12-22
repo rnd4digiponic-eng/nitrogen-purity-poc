@@ -4,6 +4,7 @@ const aliases = {
     '/measurements': 'history measurement measurements pengukuran hasil nitrogen purity',
     '/schedules': 'schedule scheduling cron jadwal penjadwalan',
     '/monitoring': 'alarm monitoring health audit pemantauan kesehatan gangguan',
+    '/audit/commands': 'audit command log trace lacak perintah id payload',
     '/organizations': 'owner outlet organization perusahaan cabang lokasi',
     '/firmware': 'firmware ota pembaruan update',
     '/access': 'user users role roles permission access pengguna peran akses akun',
@@ -56,9 +57,11 @@ export function setupSidebarSearch() {
         clearTimeout(timer); pending?.abort(); version++;
         results.hidden = true; status.textContent = '';
     }
-    function render(local, devices = []) {
+    function render(local, remote = []) {
+        const commands = remote.filter(item => item.kind === 'command');
+        const devices = remote.filter(item => item.kind !== 'command');
         results.replaceChildren();
-        for (const [heading, items] of [['Menu', local], ['Perangkat', devices]]) {
+        for (const [heading, items] of [['Menu', local], ['Perintah', commands], ['Perangkat', devices]]) {
             if (!items.length) continue;
             const title = document.createElement('p'); title.textContent = heading; results.append(title);
             for (const item of items) {
@@ -69,7 +72,7 @@ export function setupSidebarSearch() {
             }
         }
         results.hidden = false;
-        status.textContent = local.length || devices.length ? `${local.length + devices.length} hasil. Gunakan tombol panah atau Tab untuk memilih.` : 'Tidak ada hasil. Coba nama lain atau hardware ID.';
+        status.textContent = local.length || remote.length ? `${local.length + remote.length} hasil. Gunakan tombol panah atau Tab untuk memilih.` : 'Tidak ada hasil. Coba nama lain, hardware ID, atau ID perintah.';
     }
     function search() {
         clearTimeout(timer); pending?.abort();
@@ -94,7 +97,7 @@ export function setupSidebarSearch() {
         }, 300);
     }
     input.addEventListener('input', search);
-    input.addEventListener('focus', () => { input.placeholder = 'Nama, hardware ID, menu...'; search(); });
+    input.addEventListener('focus', () => { input.placeholder = 'Nama, hardware ID, ID perintah...'; search(); });
     input.addEventListener('blur', () => { input.placeholder = 'Cari'; });
     root.addEventListener('keydown', event => {
         if (event.key === 'Escape') { input.focus(); close(); event.stopPropagation(); }

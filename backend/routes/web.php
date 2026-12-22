@@ -24,6 +24,7 @@ Route::middleware(['auth', 'active.user'])->group(function (): void {
         Route::get('/firmware', [DashboardController::class, 'firmware'])->name('firmware');
         Route::get('/access', [DashboardController::class, 'access'])->name('access');
         Route::get('/monitoring', [DashboardController::class, 'monitoring'])->name('monitoring');
+        Route::get('/audit/commands', [DashboardController::class, 'commandAudit'])->name('audit.commands');
     });
 });
 

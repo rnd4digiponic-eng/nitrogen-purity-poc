@@ -16,7 +16,7 @@
         <div class="sidebar-search-field config-button-help">
             <x-icon name="search" />
             <input id="sidebar-query" type="search" placeholder="Cari" aria-label="Cari menu atau perangkat" maxlength="80" autocomplete="off" aria-controls="sidebar-search-results" aria-describedby="sidebar-search-help sidebar-search-status">
-            <span id="sidebar-search-help" role="tooltip">Cari menu atau perangkat berdasarkan nama atau hardware ID. Ketik minimal 2 karakter untuk mencari perangkat.</span>
+            <span id="sidebar-search-help" role="tooltip">{{ auth()->user()->hasPermission('audit.view') ? 'Cari menu, perangkat (nama / hardware ID), atau tempel UUID ID perintah.' : 'Cari menu atau perangkat berdasarkan nama atau hardware ID.' }} Ketik minimal 2 karakter untuk mencari perangkat.</span>
         </div>
         <div class="sidebar-search-results" id="sidebar-search-results" hidden></div>
         <small id="sidebar-search-status" role="status" aria-live="polite"></small>
@@ -34,6 +34,7 @@
         @if(auth()->user()->hasPermission('measurements.view'))<x-nav-link route="measurements" icon="chart">Riwayat pengukuran</x-nav-link>@endif
         @if(auth()->user()->hasPermission('schedules.view'))<x-nav-link route="schedules" icon="clock">Jadwal pengukuran</x-nav-link>@endif
         @if(auth()->user()->hasPermission('alarms.view')||auth()->user()->hasPermission('audit.view'))<x-nav-link route="monitoring" icon="pulse">Alarm & pemantauan</x-nav-link>@endif
+        @if(auth()->user()->hasPermission('audit.view'))<x-nav-link route="audit.commands" icon="file-search">Audit perintah</x-nav-link>@endif
         <p class="nav-heading">Pengelolaan</p>
         @if(auth()->user()->hasPermission('outlets.manage')||auth()->user()->hasGlobalPermission('owners.manage'))<x-nav-link route="organizations" icon="building">Owner & outlet</x-nav-link>@endif
         @if(auth()->user()->hasPermission('firmware.view'))<x-nav-link route="firmware" icon="chip">Firmware & OTA</x-nav-link>@endif

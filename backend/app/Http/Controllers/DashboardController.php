@@ -12,10 +12,12 @@ use App\Domain\Measurement\Measurement;
 use App\Domain\Monitoring\QueueHealth;
 use App\Domain\Scheduling\Schedule;
 use App\Domain\Tenancy\Owner;
+use App\Support\CommandAuditLookup;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class DashboardController extends Controller
 {
@@ -192,15 +194,54 @@ final class DashboardController extends Controller
 
     public function schedules(Request $request, DeviceAccessService $access)
     {
+        $request->attributes->set('dashboard_access_snapshot', true);
         abort_unless($request->user()->hasPermission('schedules.view'), 403);
         $query = Schedule::query()->orderBy('next_run_at');
         if (! $access->isGlobal($request->user(), 'schedules.view')) {
             $query->whereIn('owner_id', $access->ownerIds($request->user(), 'schedules.view'));
         }
+        $schedules = $query->get();
         $devices = Device::query()->with(['owner', 'outlet'])->orderBy('name');
         $access->constrainDevices($devices, $request->user());
+        $devices = $devices->get();
 
-        return view('schedules.index', ['schedules' => $query->get(), 'devices' => $devices->get()]);
+        $scheduleIds = $schedules->pluck('id')->all();
+        $scheduleRuns = $scheduleIds === []
+            ? collect()
+            : DB::table('schedule_runs')
+                ->join('schedules', 'schedules.id', '=', 'schedule_runs.schedule_id')
+                ->leftJoin('device_commands', 'device_commands.message_id', '=', 'schedule_runs.command_id')
+                ->leftJoin('devices as sched_device', 'sched_device.id', '=', 'schedules.device_id')
+                ->leftJoin('devices as cmd_device', 'cmd_device.id', '=', 'device_commands.device_id')
+                ->leftJoin('measurements', 'measurements.id', '=', 'schedule_runs.command_id')
+                ->whereIn('schedule_runs.schedule_id', $scheduleIds)
+                ->select([
+                    'schedule_runs.id',
+                    'schedule_runs.schedule_id',
+                    'schedule_runs.scheduled_for',
+                    'schedule_runs.command_id',
+                    'schedule_runs.status',
+                    'schedule_runs.created_at',
+                    'schedules.timezone as schedule_timezone',
+                    'schedules.owner_id as schedule_owner_id',
+                    'schedules.cron_rule as schedule_cron_rule',
+                    'sched_device.name as schedule_device_name',
+                    'sched_device.hardware_id as schedule_hardware_id',
+                    'cmd_device.name as command_device_name',
+                    'cmd_device.hardware_id as command_hardware_id',
+                    'device_commands.status as command_status',
+                    'device_commands.error_code as command_error_code',
+                    'device_commands.terminal_at as command_terminal_at',
+                    'measurements.status as measurement_status',
+                    'measurements.quality as measurement_quality',
+                    'measurements.nitrogen_percent_calculated as measurement_nitrogen',
+                ])
+                ->orderByDesc('schedule_runs.scheduled_for')
+                ->orderByDesc('schedule_runs.created_at')
+                ->limit(30)
+                ->get();
+
+        return view('schedules.index', ['schedules' => $schedules, 'devices' => $devices, 'scheduleRuns' => $scheduleRuns]);
     }
 
     public function firmware(Request $request, DeviceAccessService $access)
@@ -285,6 +326,41 @@ final class DashboardController extends Controller
         ];
 
         return view('monitoring.index', compact('alarms', 'audit', 'health'));
+    }
+
+    public function commandAudit(Request $request, DeviceAccessService $access, CommandAuditLookup $lookup)
+    {
+        $request->attributes->set('dashboard_access_snapshot', true);
+        abort_unless($request->user()->hasPermission('audit.view'), 403);
+
+        $queryId = trim((string) $request->query('id', ''));
+        $deviceId = trim((string) $request->query('device_id', ''));
+        $status = trim((string) $request->query('status', ''));
+
+        $result = null;
+        $lookupError = null;
+        if ($queryId !== '') {
+            if (! Str::isUuid($queryId)) {
+                $lookupError = 'Format ID perintah tidak valid. Masukkan UUID lengkap (36 karakter), contoh: 04407209-daca-4b6a-862d-a9268307bede.';
+            } else {
+                $result = $lookup->find($request->user(), $queryId, $access);
+                if ($result === null) {
+                    $lookupError = 'ID perintah tidak ditemukan dalam cakupan akses Anda.';
+                }
+            }
+        }
+
+        $recentCommands = $lookup->recent(
+            $request->user(),
+            $access,
+            $deviceId !== '' ? $deviceId : null,
+            $status !== '' ? $status : null,
+        );
+        $visibleDevices = $lookup->visibleDevices($request->user(), $access);
+
+        return response()
+            ->view('audit.commands', compact('queryId', 'deviceId', 'status', 'result', 'lookupError', 'recentCommands', 'visibleDevices'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     private function visibleDeviceIds(Request $request, DeviceAccessService $access, string $permission = 'devices.view'): array

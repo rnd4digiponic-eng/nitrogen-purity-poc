@@ -63,7 +63,7 @@
     <p class="hint">Lima perintah pemantauan terbaru. Status mengikuti respons perangkat.</p>
     <ul class="recent-command-list">
     @forelse($commands->take(5) as $command)
-        <li><details><summary>{{ \App\Support\OperatorLabels::operation($command->name) }}</summary><small>ID perintah: <code>{{ $command->message_id }}</code></small></details>{{ \App\Support\DashboardTime::display($command->terminal_at ?? $command->issued_at) }}<span class="badge {{ $command->status === 'completed' ? 'badge-ok' : (in_array($command->status, ['failed','rejected','expired','terminal_timeout','publish_failed']) ? 'badge-bad' : 'badge-warn') }}">{{ \App\Support\OperatorLabels::commandStatus($command->status) }}</span>
+        <li><details><summary>{{ \App\Support\OperatorLabels::operation($command->name) }}</summary><small>ID perintah: <code>{{ $command->message_id }}</code>@if(auth()->user()->hasPermission('audit.view', $device->current_owner_id)) · <a href="{{ route('audit.commands', ['id' => $command->message_id]) }}">Audit</a>@endif</small></details>{{ \App\Support\DashboardTime::display($command->terminal_at ?? $command->issued_at) }}<span class="badge {{ $command->status === 'completed' ? 'badge-ok' : (in_array($command->status, ['failed','rejected','expired','terminal_timeout','publish_failed']) ? 'badge-bad' : 'badge-warn') }}">{{ \App\Support\OperatorLabels::commandStatus($command->status) }}</span>
         @if($command->error_code)<small class="recent-command-error">{{ $command->error_code }}</small>@endif</li>
     @empty<li>Belum ada perintah pemantauan sensor.</li>@endforelse
     </ul>

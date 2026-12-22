@@ -800,3 +800,10 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {
 }
 :root[data-theme=dark] :is(.calibration-metrics dd,.safety-pressure-value strong,.safety-valve-value) { color:#9be7d5; }
 @media(pointer:coarse) { .wifi-password-value { --wifi-eye-size:44px; } .wifi-eye { width:44px; height:44px; min-height:44px; } }
+.audit-search-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem; align-items:end; }
+.audit-search-form label,.audit-filter-form label { margin:0; }
+.audit-filter-form { display:grid; grid-template-columns:repeat(2,minmax(180px,260px)) auto; gap:1rem; align-items:end; margin-bottom:1rem; }
+.audit-json { max-height:360px; margin:.65rem 0 0; }
+.audit-message-card { margin:.85rem 0; background:var(--surface-soft); }
+.audit-row-active { background:var(--accent-soft); }
+@media(max-width:720px) { .audit-search-form,.audit-filter-form { grid-template-columns:1fr; } }
