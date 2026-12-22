@@ -12,6 +12,7 @@ use App\Domain\Measurement\Measurement;
 use App\Domain\Monitoring\QueueHealth;
 use App\Domain\Scheduling\Schedule;
 use App\Domain\Tenancy\Owner;
+use App\Support\AlarmAuditLookup;
 use App\Support\CommandAuditLookup;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -308,7 +309,7 @@ final class DashboardController extends Controller
     {
         abort_unless($request->user()->hasPermission('alarms.view') || $request->user()->hasPermission('audit.view'), 403);
         $deviceIds = $request->user()->hasPermission('alarms.view') ? $this->visibleDeviceIds($request, $access, 'alarms.view') : [];
-        $alarms = DB::table('device_alarms')->join('devices', 'devices.id', '=', 'device_alarms.device_id')->whereIn('devices.id', $deviceIds)->select('device_alarms.*', 'devices.name as device_name')->orderByRaw('device_alarms.cleared_at IS NULL DESC')->orderByDesc('raised_at')->limit(100)->get();
+        $alarms = DB::table('device_alarms')->join('devices', 'devices.id', '=', 'device_alarms.device_id')->whereIn('devices.id', $deviceIds)->select('device_alarms.*', 'devices.name as device_name', 'devices.current_owner_id as device_owner_id')->orderByRaw('device_alarms.cleared_at IS NULL DESC')->orderByDesc('raised_at')->limit(100)->get();
         $audit = collect();
         if ($request->user()->hasPermission('audit.view')) {
             $query = DB::table('audit_logs')->orderByDesc('id')->limit(100);
@@ -328,7 +329,7 @@ final class DashboardController extends Controller
         return view('monitoring.index', compact('alarms', 'audit', 'health'));
     }
 
-    public function commandAudit(Request $request, DeviceAccessService $access, CommandAuditLookup $lookup)
+    public function commandAudit(Request $request, DeviceAccessService $access, CommandAuditLookup $lookup, AlarmAuditLookup $alarmLookup)
     {
         $request->attributes->set('dashboard_access_snapshot', true);
         abort_unless($request->user()->hasPermission('audit.view'), 403);
@@ -338,14 +339,18 @@ final class DashboardController extends Controller
         $status = trim((string) $request->query('status', ''));
 
         $result = null;
+        $alarmResult = null;
         $lookupError = null;
         if ($queryId !== '') {
             if (! Str::isUuid($queryId)) {
-                $lookupError = 'Format ID perintah tidak valid. Masukkan UUID lengkap (36 karakter), contoh: 04407209-daca-4b6a-862d-a9268307bede.';
+                $lookupError = 'Format ID tidak valid. Masukkan UUID lengkap (36 karakter) untuk ID perintah atau ID alarm.';
             } else {
                 $result = $lookup->find($request->user(), $queryId, $access);
                 if ($result === null) {
-                    $lookupError = 'ID perintah tidak ditemukan dalam cakupan akses Anda.';
+                    $alarmResult = $alarmLookup->find($request->user(), $queryId, $access);
+                }
+                if ($result === null && $alarmResult === null) {
+                    $lookupError = 'ID perintah atau ID alarm tidak ditemukan dalam cakupan akses Anda.';
                 }
             }
         }
@@ -356,10 +361,15 @@ final class DashboardController extends Controller
             $deviceId !== '' ? $deviceId : null,
             $status !== '' ? $status : null,
         );
+        $recentAlarms = $alarmLookup->recent(
+            $request->user(),
+            $access,
+            $deviceId !== '' ? $deviceId : null,
+        );
         $visibleDevices = $lookup->visibleDevices($request->user(), $access);
 
         return response()
-            ->view('audit.commands', compact('queryId', 'deviceId', 'status', 'result', 'lookupError', 'recentCommands', 'visibleDevices'))
+            ->view('audit.commands', compact('queryId', 'deviceId', 'status', 'result', 'alarmResult', 'lookupError', 'recentCommands', 'recentAlarms', 'visibleDevices'))
             ->header('Cache-Control', 'private, no-store');
     }
 

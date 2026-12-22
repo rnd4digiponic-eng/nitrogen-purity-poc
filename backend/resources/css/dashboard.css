@@ -806,4 +806,6 @@ input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true] {
 .audit-json { max-height:360px; margin:.65rem 0 0; }
 .audit-message-card { margin:.85rem 0; background:var(--surface-soft); }
 .audit-row-active { background:var(--accent-soft); }
+.audit-event-details { margin:0; }
+.audit-event-details[open]>summary { margin-bottom:.4rem; }
 @media(max-width:720px) { .audit-search-form,.audit-filter-form { grid-template-columns:1fr; } }

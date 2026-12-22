@@ -97,7 +97,7 @@ class CommandAuditLookupTest extends TestCase
         $this->actingAs($superadmin)
             ->get('/audit/commands?id='.$wifiId)
             ->assertOk()
-            ->assertSee('Audit perintah')
+            ->assertSee('Audit perintah &amp; alarm', false)
             ->assertSee($wifiId)
             ->assertSee('OutletWifi')
             ->assertSee('[REDACTED]')
@@ -285,7 +285,7 @@ class CommandAuditLookupTest extends TestCase
         foreach ([$cmdA2->message_id, $cmdB1->message_id] as $forbiddenId) {
             $this->get('/audit/commands?id='.$forbiddenId)
                 ->assertOk()
-                ->assertSee('ID perintah tidak ditemukan dalam cakupan akses Anda.')
+                ->assertSee('ID perintah atau ID alarm tidak ditemukan dalam cakupan akses Anda.')
                 ->assertDontSee('Device A2 Hidden')
                 ->assertDontSee('Device B1 Outside');
         }
@@ -316,11 +316,11 @@ class CommandAuditLookupTest extends TestCase
 
         $this->get('/audit/commands?id=not-a-uuid')
             ->assertOk()
-            ->assertSee('Format ID perintah tidak valid.');
+            ->assertSee('Format ID tidak valid.');
 
         $this->get('/audit/commands?id='.(string) Str::uuid())
             ->assertOk()
-            ->assertSee('ID perintah tidak ditemukan dalam cakupan akses Anda.');
+            ->assertSee('ID perintah atau ID alarm tidak ditemukan dalam cakupan akses Anda.');
 
         $this->get('/audit/commands?id='.$rawId)
             ->assertOk()

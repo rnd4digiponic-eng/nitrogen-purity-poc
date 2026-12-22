@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Application\DeviceAccessService;
 use App\Domain\Fleet\Device;
 use App\Domain\Messaging\DeviceCommand;
+use App\Domain\Monitoring\DeviceAlarm;
 use App\Support\ActivityHistory;
+use App\Support\FaultPresentation;
 use App\Support\OperatorLabels;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -44,6 +46,19 @@ final class DashboardSearchController
                     'score' => 110,
                 ]);
                 $results = array_slice($results, 0, 8);
+            } else {
+                $alarm = DeviceAlarm::query()->whereKey($query)->first();
+                $alarmDevice = $alarm ? Device::query()->select(['id', 'name', 'hardware_id', 'current_owner_id'])->find($alarm->device_id) : null;
+                if ($alarm && $alarmDevice && $access->allows($request->user(), $alarmDevice, 'audit.view')) {
+                    array_unshift($results, [
+                        'kind' => 'alarm',
+                        'label' => FaultPresentation::label($alarm->code).' · '.($alarm->cleared_at ? 'Pulih' : 'Aktif'),
+                        'detail' => $alarmDevice->name.' · '.$alarm->alarm_id,
+                        'url' => route('audit.commands', ['id' => $alarm->alarm_id]),
+                        'score' => 110,
+                    ]);
+                    $results = array_slice($results, 0, 8);
+                }
             }
         }
         return response()->json(['data' => $results])->header('Cache-Control', 'private, no-store');

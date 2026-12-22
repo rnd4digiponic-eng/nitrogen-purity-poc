@@ -4,7 +4,7 @@ const aliases = {
     '/measurements': 'history measurement measurements pengukuran hasil nitrogen purity',
     '/schedules': 'schedule scheduling cron jadwal penjadwalan',
     '/monitoring': 'alarm monitoring health audit pemantauan kesehatan gangguan',
-    '/audit/commands': 'audit command log trace lacak perintah id payload',
+    '/audit/commands': 'audit command alarm error frame log trace lacak perintah bukti id payload',
     '/organizations': 'owner outlet organization perusahaan cabang lokasi',
     '/firmware': 'firmware ota pembaruan update',
     '/access': 'user users role roles permission access pengguna peran akses akun',
@@ -59,9 +59,10 @@ export function setupSidebarSearch() {
     }
     function render(local, remote = []) {
         const commands = remote.filter(item => item.kind === 'command');
-        const devices = remote.filter(item => item.kind !== 'command');
+        const alarms = remote.filter(item => item.kind === 'alarm');
+        const devices = remote.filter(item => !['command', 'alarm'].includes(item.kind));
         results.replaceChildren();
-        for (const [heading, items] of [['Menu', local], ['Perintah', commands], ['Perangkat', devices]]) {
+        for (const [heading, items] of [['Menu', local], ['Perintah', commands], ['Alarm', alarms], ['Perangkat', devices]]) {
             if (!items.length) continue;
             const title = document.createElement('p'); title.textContent = heading; results.append(title);
             for (const item of items) {
@@ -72,7 +73,7 @@ export function setupSidebarSearch() {
             }
         }
         results.hidden = false;
-        status.textContent = local.length || remote.length ? `${local.length + remote.length} hasil. Gunakan tombol panah atau Tab untuk memilih.` : 'Tidak ada hasil. Coba nama lain, hardware ID, atau ID perintah.';
+        status.textContent = local.length || remote.length ? `${local.length + remote.length} hasil. Gunakan tombol panah atau Tab untuk memilih.` : 'Tidak ada hasil. Coba nama lain, hardware ID, atau ID perintah/alarm.';
     }
     function search() {
         clearTimeout(timer); pending?.abort();
@@ -97,7 +98,7 @@ export function setupSidebarSearch() {
         }, 300);
     }
     input.addEventListener('input', search);
-    input.addEventListener('focus', () => { input.placeholder = 'Nama, hardware ID, ID perintah...'; search(); });
+    input.addEventListener('focus', () => { input.placeholder = 'Nama, hardware ID, ID perintah/alarm...'; search(); });
     input.addEventListener('blur', () => { input.placeholder = 'Cari'; });
     root.addEventListener('keydown', event => {
         if (event.key === 'Escape') { input.focus(); close(); event.stopPropagation(); }

@@ -20,7 +20,7 @@
         @php
             [$severity, $tone] = $activity::severity($alarm->severity);
         @endphp
-        <tr><td><a class="technical-toggle" href="{{ url('/devices/'.$device->id).'?activity_kind=alarm&activity_detail='.$alarm->alarm_id }}" data-activity-detail="{{ $alarm->alarm_id }}" data-activity-kind="alarm" aria-haspopup="dialog">Rincian</a></td>
+        <tr><td><a class="technical-toggle" href="{{ url('/devices/'.$device->id).'?activity_kind=alarm&activity_detail='.$alarm->alarm_id }}" data-activity-detail="{{ $alarm->alarm_id }}" data-activity-kind="alarm" aria-haspopup="dialog">Rincian</a>@if(auth()->user()->hasPermission('audit.view', $device->current_owner_id)) · <a href="{{ route('audit.commands', ['id' => $alarm->alarm_id]) }}">Audit</a>@endif</td>
             <td class="history-time">{{ \App\Support\DashboardTime::display($alarm->raised_at) }}</td>
             <td><span class="badge badge-{{ $tone }}">{{ $severity }}</span></td>
             <td>{{ $activity::description($alarm->code) }}@if(!empty($alarmCauseNotes[$alarm->alarm_id]))<br><small class="hint">{{ $alarmCauseNotes[$alarm->alarm_id] }}</small>@endif</td>

@@ -25,7 +25,7 @@
                 <button type="button" class="secondary" data-tool-action="reset" data-fault-code="{{ $fault['code'] }}" @disabled($fault['eligible'] !== true) aria-haspopup="dialog">Tinjau reset gangguan</button>
                 @endif
             @endif
-            <details class="safety-fault-code"><summary>Detail teknis</summary><code>{{ $fault['code'] }}</code></details>
+            <details class="safety-fault-code"><summary>Detail teknis</summary><code>{{ $fault['code'] }}</code>@if(!empty($fault['alarm_id']) && auth()->user()->hasPermission('audit.view', $device->current_owner_id)) · <a href="{{ route('audit.commands', ['id' => $fault['alarm_id']]) }}">Audit bukti alarm &rarr;</a>@endif</details>
         </article>
     @empty
         <p class="hint">{{ $safety['known'] ? 'Tidak ada gangguan aktif yang tercatat.' : 'Kondisi gangguan belum terkonfirmasi. Gunakan Perbarui kondisi.' }}</p>

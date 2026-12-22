@@ -18,6 +18,9 @@
             <dt>Muncul</dt><dd>{{ \App\Support\DashboardTime::display($entry->raised_at, milliseconds: true) }}</dd>
             <dt>Pulih</dt><dd>{{ \App\Support\DashboardTime::display($entry->cleared_at, 'Belum pulih', milliseconds: true) }}</dd>
         </dl>
+        @if(auth()->user()->hasPermission('audit.view', $device->current_owner_id))
+            <p><a href="{{ route('audit.commands', ['id' => $entry->alarm_id]) }}">Buka audit lengkap alarm &rarr;</a></p>
+        @endif
     @else
         <dl><dt>Perintah</dt><dd>{{ \App\Support\OperatorLabels::operation($entry->name) }}</dd>
             <dt>Status</dt><dd><span class="badge badge-{{ $presenter::commandTone($entry) }}">{{ $presenter::commandLabel($entry) }}</span></dd>
